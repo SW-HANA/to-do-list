@@ -4,6 +4,21 @@
 
 单文件网页（`app/index.html`，CSS/JS 全内联、图标 base64 内嵌）用 Capacitor 封装成 APK，**没有后端、没有账号**，数据全部存在手机本地的 `localStorage` 里。
 
+## 截图
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/1-tasks.jpg" width="240" alt="任务页"></td>
+    <td align="center"><img src="docs/screenshots/2-create-task.jpg" width="240" alt="创建任务"></td>
+    <td align="center"><img src="docs/screenshots/3-shop.jpg" width="240" alt="商店页"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>任务</b><br>五档筛选 · 卡片 ☰ 可改可删</td>
+    <td align="center"><b>管理</b><br>创建任务 · 类型 / 描述 / 档位</td>
+    <td align="center"><b>商店</b><br>金币兑换 · 徽章进度 · 流水</td>
+  </tr>
+</table>
+
 ## 功能
 
 - **任务**：一次性任务、周期性任务、徽章任务三类。筛选支持 所有 / 今日内 / 一周内 / 一月内 / 长期。卡片右下角 **☰** 可随时改名称、描述、周期规则、截止日期、档位和关联徽章；**✕** 删除
@@ -30,6 +45,7 @@ apk/package.json              依赖与打包脚本
 apk/tools/sync-web.js         把 app/index.html 复制到 apk/public/
 apk/tools/build-apk.ps1       一键打包（同步网页 → cap sync → gradlew assembleDebug）
 apk/android/                  Capacitor 生成的安卓工程
+docs/screenshots/             README 用的应用截图
 ```
 
 `apk/public/`、`apk/dist/`、`apk/node_modules/`、`apk/android/**/build/`、`apk/android/.gradle/` 都是产物或缓存，已在 `.gitignore` 里忽略。**APK 不进 git，只作为 Release 附件发布。**
