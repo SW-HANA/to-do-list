@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#F3F8FF">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>任务</title>
 <style>
 :root{
-  --bg:#F3F8FF;
+  --bg:#FFFFFF;
   --card:#FFFFFF;
   --blue:#2F7BFF;
   --blue-deep:#1B5FD9;
@@ -28,6 +28,8 @@
   --red:#E5484D;
   --red-light:#F7B4B6;
   --red-bg:#FFF5F5;
+  /* 刘海屏 / 挖孔屏安全区（顶端额外留白） */
+  --sat:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
@@ -51,7 +53,7 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
   font-variant-numeric:tabular-nums}
 
 /* 顶部状态栏（仅管理侧显示） */
-.top{padding:16px 16px 12px;background:linear-gradient(180deg,#E4EEFF,#F3F8FF)}
+.top{padding:calc(20px + var(--sat)) 16px 12px;background:linear-gradient(180deg,#E8F1FF,#FFFFFF)}
 .lv-ring{display:flex;justify-content:center;margin-bottom:12px}
 .lv-circle{width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;
   align-items:center;justify-content:center;background:transparent;
@@ -90,8 +92,10 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 .tab.on{color:var(--blue);font-weight:600;background:#EAF2FF}
 
 /* 页面 */
-.page{display:none;padding:12px 14px 8px}
+.page{display:none;padding:calc(16px + var(--sat)) 14px 8px}
 .page.on{display:block}
+/* 管理侧顶部已有状态栏，安全区在上面留过了，这里不重复 */
+#page-admin{padding-top:12px}
 .sec-title{font-size:13px;color:var(--ink-soft);margin:14px 2px 8px;display:flex;align-items:center;gap:6px}
 .sec-title::before{content:"";width:4px;height:13px;background:var(--blue);border-radius:4px}
 
@@ -124,6 +128,10 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 .ticon.cycle{border-color:#A9D8F5;background:#E8F6FF;color:#0A6FA8}
 .ticon.long{border-color:#C9D2FF;background:#EDF0FF;color:#3F51B5}
 .task-meta{font-size:12px;color:var(--ink-soft);margin-top:5px}
+/* 任务描述：单独一行显示 */
+.task-desc{font-size:13px;color:var(--ink-soft);line-height:1.55;margin-top:7px;
+  background:#F7FAFF;border-left:3px solid var(--blue-light);border-radius:4px;padding:6px 10px;
+  word-break:break-word}
 .due.over{color:var(--warn);font-weight:600}
 .due.soon{color:var(--blue-deep)}
 .rewards{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -152,8 +160,6 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
   background:var(--card);color:var(--ink);border-radius:6px;padding:6px 13px 6px 10px;
   font-size:13px;font-weight:600}
 .bag-btn svg{width:18px;height:18px}
-.bag-btn .dot{background:var(--blue);color:#fff;border-radius:4px;font-size:11px;
-  padding:0 6px;line-height:16px;font-weight:600}
 .shop-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
 .shop-h .sec-title{margin:10px 2px 8px}
 
@@ -163,6 +169,10 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 .bag-dlg{background:var(--bg);border:2px solid var(--blue-light);border-radius:8px;
   width:100%;max-width:390px;max-height:82vh;display:flex;flex-direction:column;
   padding:14px 14px 16px;box-shadow:0 10px 30px rgba(20,35,59,.25)}
+/* 表单类弹窗：内容多时可滚动 */
+.bag-dlg.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bag-dlg.scroll .bag-h{position:sticky;top:-14px;margin:-14px -14px 10px;padding:14px 14px 10px;
+  background:var(--bg);z-index:1}
 .bag-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .bag-h .t{flex:1;font-size:16px;font-weight:600}
 .bag-h .t small{font-size:12px;color:var(--ink-soft);font-weight:400;margin-left:6px}
@@ -209,18 +219,6 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 .mg-bar{height:8px;border-radius:3px;background:#E3EEFF;border:1px solid var(--blue-light);
   overflow:hidden;margin-top:7px}
 .mg-bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB4FF,#2F7BFF);border-radius:3px}
-
-/* 周期任务历史 */
-.his-list{overflow:auto;padding:2px 2px 4px}
-.his-row{display:flex;align-items:center;gap:10px;background:var(--card);
-  border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px}
-.his-l{flex:1;min-width:0}
-.his-n{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.his-m{font-size:11.5px;color:var(--ink-soft);margin-top:3px}
-.his-r{flex:none;font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid;white-space:nowrap}
-.his-r.ok{border-color:#B2D8C4;background:#EAF7F0;color:var(--ok)}
-.his-r.bad{border-color:#9FB4D4;background:#EEF3FB;color:#3A5378}
-.his-r.auto{border-color:var(--blue-light);background:#EAF2FF;color:var(--blue-deep)}
 
 /* 商店 */
 .exch{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -310,7 +308,7 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 .dlg .acts{justify-content:flex-end;margin-top:0}
 
 /* 开屏动画 */
-.splash{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#E4EEFF,#F3F8FF);
+.splash{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#E8F1FF,#FFFFFF);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   transition:opacity .45s ease}
 .splash.hide{opacity:0;pointer-events:none}
@@ -350,10 +348,6 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
       <div class="hud">
         <span class="mini">Lv<span class="mini-ring" id="lv">1</span></span>
         <span class="mini"><span class="mini-coin">金</span><b id="goldTask">0</b></span>
-        <button class="bag-btn" id="hisBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-        历史<span class="dot" id="hisDot">0</span>
-        </button>
       </div>
     </div>
     <div class="filters" id="filters"></div>
@@ -398,25 +392,6 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
 
   <!-- 管理侧 -->
   <div class="page" id="page-admin">
-    <div class="acc" data-acc="pomo">
-      <button class="acc-h" type="button">
-        <span class="acc-ico">⏱</span>
-        <span class="acc-t">专注<em id="accPomo"></em></span>
-        <span class="acc-arrow"></span>
-      </button>
-      <div class="acc-b">
-        <div class="card pomo">
-          <div class="pomo-time" id="pomoTime">25:00</div>
-          <div class="pomo-sub" id="pomoSub">完成一次 +20 金币 +10 经验</div>
-          <div class="acts">
-            <button class="btn primary" id="pomoStart">开始专注</button>
-            <button class="btn ghost" id="pomoReset">重置</button>
-          </div>
-          <div class="hint" id="pomoCount">今日已完成 0 次</div>
-        </div>
-      </div>
-    </div>
-
     <div class="acc" data-acc="task">
       <button class="acc-h" type="button">
         <span class="acc-ico">✎</span>
@@ -438,7 +413,7 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
             <div class="field"><label>满进度奖励物品</label><input id="bItem"></div>
           </div>
           <div class="field"><label>名称</label><input id="tName"></div>
-          <div class="field"><label>方法</label><input id="tMethod"></div>
+          <div class="field"><label>描述</label><input id="tMethod" placeholder="可不填"></div>
           <div id="tcBox" style="display:none">
             <div class="field"><label>周期</label>
               <div class="seg" id="tcType">
@@ -478,15 +453,21 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
       </div>
     </div>
 
-    <div class="acc" data-acc="cyc">
+    <div class="acc" data-acc="pomo">
       <button class="acc-h" type="button">
-        <span class="acc-ico">↻</span>
-        <span class="acc-t">周期任务</span>
+        <span class="acc-ico">⏱</span>
+        <span class="acc-t">专注<em id="accPomo"></em></span>
         <span class="acc-arrow"></span>
       </button>
       <div class="acc-b">
-        <div class="card">
-          <div id="cyList"></div>
+        <div class="card pomo">
+          <div class="pomo-time" id="pomoTime">25:00</div>
+          <div class="pomo-sub" id="pomoSub">完成一次 +20 金币 +10 经验</div>
+          <div class="acts">
+            <button class="btn primary" id="pomoStart">开始专注</button>
+            <button class="btn ghost" id="pomoReset">重置</button>
+          </div>
+          <div class="hint" id="pomoCount">今日已完成 0 次</div>
         </div>
       </div>
     </div>
@@ -494,7 +475,7 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
     <div class="acc" data-acc="bdg">
       <button class="acc-h" type="button">
         <span class="acc-ico">🏅</span>
-        <span class="acc-t">徽章</span>
+        <span class="acc-t">徽章管理</span>
         <span class="acc-arrow"></span>
       </button>
       <div class="acc-b">
@@ -594,16 +575,6 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
   </div>
 </div>
 
-<div class="bag-mask" id="hisMask">
-  <div class="bag-dlg">
-    <div class="bag-h">
-      <div class="t">周期任务历史</div>
-      <button class="bag-x" id="hisX">✕</button>
-    </div>
-    <div class="his-list" id="hisList"></div>
-  </div>
-</div>
-
 <div class="bag-mask" id="expMask">
   <div class="bag-dlg">
     <div class="bag-h">
@@ -620,52 +591,57 @@ input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:tex
   </div>
 </div>
 
-<div class="bag-mask" id="cyMask">
-  <div class="bag-dlg">
+<div class="bag-mask" id="teMask">
+  <div class="bag-dlg scroll">
     <div class="bag-h">
-      <div class="t">编辑周期任务</div>
-      <button class="bag-x" id="cyX">✕</button>
+      <div class="t">编辑任务 <small id="teKind"></small></div>
+      <button class="bag-x" id="teX">✕</button>
     </div>
-    <div class="field"><label>名称</label><input id="cyEName"></div>
-    <div class="field"><label>方法</label><input id="cyEMethod"></div>
-    <div class="field"><label>周期</label>
-      <div class="seg" id="cyEType">
-        <button class="chip" data-v="daily">每天</button>
-        <button class="chip" data-v="weekly">每周</button>
-        <button class="chip" data-v="monthly">每月</button>
-        <button class="chip" data-v="interval">每 N 天</button>
+    <div class="field"><label>名称</label><input id="teName"></div>
+    <div class="field"><label>描述</label><input id="teDesc" placeholder="可不填"></div>
+    <div id="teCycBox" style="display:none">
+      <div class="field"><label>周期</label>
+        <div class="seg" id="teType">
+          <button class="chip" data-v="daily">每天</button>
+          <button class="chip" data-v="weekly">每周</button>
+          <button class="chip" data-v="monthly">每月</button>
+          <button class="chip" data-v="interval">每 N 天</button>
+        </div>
       </div>
-    </div>
-    <div class="field" id="cyEDaysBox" style="display:none"><label>星期（可多选）</label>
-      <div class="seg wrap" id="cyEDays">
-        <button class="chip" data-d="1">一</button>
-        <button class="chip" data-d="2">二</button>
-        <button class="chip" data-d="3">三</button>
-        <button class="chip" data-d="4">四</button>
-        <button class="chip" data-d="5">五</button>
-        <button class="chip" data-d="6">六</button>
-        <button class="chip" data-d="7">日</button>
+      <div class="field" id="teDaysBox" style="display:none"><label>星期（可多选）</label>
+        <div class="seg wrap" id="teDays">
+          <button class="chip" data-d="1">一</button>
+          <button class="chip" data-d="2">二</button>
+          <button class="chip" data-d="3">三</button>
+          <button class="chip" data-d="4">四</button>
+          <button class="chip" data-d="5">五</button>
+          <button class="chip" data-d="6">六</button>
+          <button class="chip" data-d="7">日</button>
+        </div>
       </div>
+      <div class="field" id="teDayBox" style="display:none"><label>每月几号</label>
+        <input id="teDay" type="number" min="1" max="31" value="1"></div>
+      <div class="field" id="teNBox" style="display:none"><label>间隔天数 N</label>
+        <input id="teN" type="number" min="1" value="2"></div>
     </div>
-    <div class="field" id="cyEDayBox" style="display:none"><label>每月几号</label>
-      <input id="cyEDay" type="number" min="1" max="31" value="1"></div>
-    <div class="field" id="cyENBox" style="display:none"><label>间隔天数 N</label>
-      <input id="cyEN" type="number" min="1" value="2"></div>
-    <div class="field"><label>本期截止日期</label><input id="cyEDue" type="date"></div>
+    <div class="field" id="teDueField"><label id="teDueLabel">截止日期</label><input id="teDue" type="date"></div>
     <div class="field"><label>激励档位</label>
-      <div class="seg" id="cyETier">
+      <div class="seg" id="teTier">
         <button class="chip" data-v="1">小</button>
         <button class="chip" data-v="2">中</button>
         <button class="chip" data-v="3">大</button>
       </div>
-      <div class="tier-hint" id="cyETierHint"></div>
+      <div class="tier-hint" id="teTierHint"></div>
     </div>
     <div class="field"><label>关联徽章（可选）</label>
-      <select id="cyEBadge"></select>
+      <select id="teBadge"></select>
     </div>
-    <div class="acts" style="justify-content:flex-end">
-      <button class="btn ghost" id="cyECancel">取消</button>
-      <button class="btn primary" id="cyESave">保存</button>
+    <div class="acts" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button class="btn ghost" id="teSkip" style="display:none">立即换期</button>
+      <div class="acts" style="margin:0">
+        <button class="btn ghost" id="teCancel">取消</button>
+        <button class="btn primary" id="teSave">保存</button>
+      </div>
     </div>
   </div>
 </div>
@@ -775,13 +751,11 @@ function expNeed(lv){ return lv>=MAX_LV ? 0 : AR[lv] }
 function seed(){
   return {
     gold:0, exp:0, level:1, spent:0,
+    /* 刚装好只留一条示例任务：一次性、小档 */
     tasks:[
-      {id:'t1',name:'背单词 50 个',method:'APP 打卡，错的抄一遍',due:addDays(3),tier:2,state:'todo',type:'once'},
-      {id:'t2',name:'晨跑 3 公里',method:'操场 4 圈',due:'',tier:1,state:'todo',type:'long'},
-      {id:'t3',name:'高数习题 20 道',method:'限时 45 分钟',due:addDays(20),tier:3,state:'todo',type:'once'},
-      {id:'t4',name:'练琴 30 分钟',method:'爬格子',due:addDays(1),tier:1,state:'todo',type:'cycle',repeat:{type:'daily'},period:1}
+      {id:'t1',name:'欢迎使用',method:'点右下角的 ☰ 可以改这条任务，或者先删掉它',due:addDays(7),tier:1,state:'todo',type:'once'}
     ],
-    badges:[{id:'b1',name:'跑步徽章',target:12,cur:7,task:'t2',item:'一杯奶茶',claimed:false,owned:0}],
+    badges:[],
     items:{}, logs:[], history:[], pomoCount:{}, pomoDate:todayStr(),
     dailyDate:todayStr(), dailyGold:0, dailyCap:DEFAULT_DAILY_CAP,
     tiers:{1:{gold:100,exp:200}, 2:{gold:250,exp:1000}, 3:{gold:500,exp:2250}},
@@ -901,6 +875,7 @@ function gainExp(n){
 function bucket(t){
   if(isLong(t)) return 'long';
   var d=daysLeft(t.due);
+  if(d<=0) return 'today';      /* 今天截止和已经逾期的都算「今日内」 */
   if(d<=7) return 'week';
   if(d<=30) return 'month';
   return 'long';
@@ -919,8 +894,8 @@ function renderTop(){
 }
 
 function renderFilters(){
-  var defs=[['all','所有'],['week','一周内'],['month','一月内'],['long','长期']];
-  var counts={all:S.tasks.length,week:0,month:0,long:0};
+  var defs=[['all','所有'],['today','今日内'],['week','一周内'],['month','一月内'],['long','长期']];
+  var counts={all:S.tasks.length,today:0,week:0,month:0,long:0};
   S.tasks.forEach(function(t){counts[bucket(t)]++});
   var html='';
   defs.forEach(function(d){
@@ -960,10 +935,11 @@ function renderTasks(){
     html+='</div>';
     html+='<div class="task-meta"><span class="due '+du.cls+'">'+du.txt+'</span>';
     if(!isLong(t)) html+='（'+t.due+'）';
-    if(t.method) html+=' · '+esc(t.method);
     if(t.repeat) html+=' · '+repeatLabel(t.repeat)+' · 第 '+(t.period||1)+' 期';
     if(isLong(t)&&t.count) html+=' · 已完成 '+t.count+' 次';
     html+='</div>';
+    /* 描述单独一段显示，没填就不显示 */
+    if(t.method) html+='<div class="task-desc">'+esc(t.method)+'</div>';
     html+='<div class="rewards">';
     html+='<span class="rw">金币 <b>+'+tier.gold+'</b></span>';
     html+='<span class="rw">经验 <b>+'+exp+'</b>'+(b?'<i> 含特殊 +'+SPECIAL_EXP+'</i>':'')+'</span>';
@@ -982,7 +958,8 @@ function renderTasks(){
     }else{
       html+='<span class="state-fail">未完成 · 不发奖励</span>';
     }
-    html+='<button class="btn icon ghost" data-act="del" data-id="'+t.id+'" title="删除" style="margin-left:auto">✕</button>';
+    html+='<button class="btn icon ghost" data-act="edit" data-id="'+t.id+'" title="编辑" style="margin-left:auto">☰</button>';
+    html+='<button class="btn icon ghost" data-act="del" data-id="'+t.id+'" title="删除">✕</button>';
     html+='</div></div>';
   });
   box.innerHTML=html;
@@ -1035,34 +1012,7 @@ document.getElementById('bagGrid').onclick=function(e){
   bagSel=el.getAttribute('data-ikey'); renderBag();
 };
 
-/* 周期任务历史 */
-var HIS_MAP={done:['已完成','ok'],fail:['未完成','bad'],auto:['到期自动结束','auto'],
-  forfeit:['到期未领奖 · 奖励作废','bad'],skip:['手动换期','auto']};
-function renderHis(){
-  var h=S.history||[];
-  document.getElementById('hisDot').textContent=h.length;
-  var box=document.getElementById('hisList');
-  if(!h.length){
-    box.innerHTML='<div class="bag-empty">还没有历史记录</div>';
-    return;
-  }
-  box.innerHTML=h.slice().reverse().map(function(x){
-    var m=HIS_MAP[x.result]||[x.result,''];
-    return '<div class="his-row"><div class="his-l">'+
-      '<div class="his-n">'+esc(x.name)+'<span class="tag cyc">第 '+(x.period||1)+' 期</span></div>'+
-      '<div class="his-m">'+(x.label?esc(x.label)+' · ':'')+'原截止 '+esc(x.due)+' · 记录于 '+esc(x.at)+'</div></div>'+
-      '<span class="his-r '+m[1]+'">'+m[0]+'</span></div>';
-  }).join('');
-}
-document.getElementById('hisBtn').onclick=function(){
-  renderHis(); document.getElementById('hisMask').classList.add('show');
-};
-document.getElementById('hisX').onclick=function(){
-  document.getElementById('hisMask').classList.remove('show');
-};
-document.getElementById('hisMask').onclick=function(e){
-  if(e.target===this) this.classList.remove('show');
-};
+/* 周期任务历史：换期时仍然照常写入 S.history（备份里能看到），只是界面上的入口已移除 */
 
 function renderShop(){
   document.getElementById('exPreview').textContent=
@@ -1097,7 +1047,6 @@ function renderShop(){
     if(lt) h+=' · 徽章任务「'+esc(lt.name)+'」';
     h+='</div>';
     if(full) h+='<button class="btn gold" data-bact="claim" data-id="'+b.id+'">兑换奖励</button>';
-    h+='<button class="btn icon ghost" data-bact="del" data-id="'+b.id+'" title="删除">✕</button>';
     h+='</div></div>';
     return h;
   }).join('');
@@ -1131,163 +1080,130 @@ function renderSettings(){
   if(th) th.textContent='徽章关联任务额外 +'+SPECIAL_EXP+' 经验 · 改完点「保存档位」生效';
 }
 
-/* ============ 周期任务管理 ============ */
-function cycleTasks(){ return S.tasks.filter(function(t){return typeOf(t)==='cycle'}) }
-function renderCyc(){
-  var box=document.getElementById('cyList'); if(!box) return;
-  var list=cycleTasks().sort(function(a,b){return a.due<b.due?-1:1});
-  if(!list.length){
-    box.innerHTML='<div class="empty">还没有周期任务</div>';
-    return;
-  }
-  box.innerHTML=list.map(function(t){
-    var tier=TIERS[t.tier]||TIERS[2];
-    var b=S.badges.filter(function(x){return x.task===t.id})[0];
-    var exp=tier.exp+(b?SPECIAL_EXP:0);
-    var dl=daysLeft(t.due);
-    var st=t.state==='delivered'?'<span class="mg-tag wait">已交付 · 待领奖</span>'
-          :t.state==='claimed'?'<span class="mg-tag">已领取</span>'
-          :t.state==='todo'?'<span class="mg-tag todo">未完成</span>'
-          :'<span class="mg-tag">已结束</span>';
-    var h='<div class="mg-row'+(b?' bound':'')+'"><div class="mg-h">';
-    h+='<div class="mg-n">'+esc(t.name)+'</div>'+st;
-    h+='<span class="ticon cycle" title="周期性任务"><svg viewBox="0 0 24 24">'+TYPES.cycle.icon+'</svg></span>';
-    h+='</div><div class="mg-m">';
-    h+=repeatLabel(t.repeat)+' · 第 <b>'+(t.period||1)+'</b> 期';
-    h+='<br>本期截止 <b>'+t.due+'</b>（'+(dl<0?'已逾期 '+(-dl)+' 天':dl===0?'今天到期':'还有 '+dl+' 天')+'）';
-    if(t.method) h+='<br>方法：'+esc(t.method);
-    h+='<br>金币 <b>+'+tier.gold+'</b> · 经验 <b>+'+exp+'</b>';
-    h+='<br>'+(b?'徽章：'+esc(b.name)+'（'+Math.min(b.cur,b.target)+'/'+b.target+'）':'未绑定徽章');
-    h+='</div><div class="mg-acts">';
-    h+='<button class="btn" data-cact="edit" data-id="'+t.id+'">编辑</button>';
-    h+='<button class="btn ghost" data-cact="skip" data-id="'+t.id+'">立即换期</button>';
-    h+='<button class="btn ghost" data-cact="del" data-id="'+t.id+'">删除</button>';
-    h+='</div></div>';
-    return h;
-  }).join('');
-}
-document.getElementById('cyList').onclick=function(e){
-  var btn=e.target.closest('button[data-cact]'); if(!btn) return;
-  var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-cact');
-  var t=S.tasks.filter(function(x){return x.id===id})[0]; if(!t) return;
-  if(act==='edit'){ cyOpenEdit(t); return }
-  if(act==='skip'){
-    var warn=t.state==='delivered'?'本期已经交付但还没领奖，直接换期会放弃这份奖励。'
-            :t.state==='claimed'?'本期奖励已经领过了，直接换期会提前进入下一期。'
-            :'本期会记入历史「手动换期」，不发奖励。';
-    confirm2('立即换期','结束「'+t.name+'」的第 '+(t.period||1)+' 期并生成下一期？'+warn,function(){
-      if(t.state!=='claimed') addHistory(t,'skip');
-      spawnNext(t); save(); render(); toast('已换期');
-    });
-    return;
-  }
-  if(act==='del'){
-    var b=S.badges.filter(function(x){return x.task===id})[0];
-    confirm2('删除周期任务','确定删除「'+t.name+'」吗？以后不会再生成新的一期。'+(b?'徽章「'+b.name+'」会保留，但不再有关联任务。':''),function(){
-      S.tasks=S.tasks.filter(function(x){return x.id!==id});
-      S.badges.forEach(function(x){ if(x.task===id) x.task=''; });
-      save(); render(); toast('已删除');
-    });
-  }
-};
-
-/* 编辑周期任务弹窗 */
-var cyEditId=null;
-function cyTypeSet(v){
-  document.querySelectorAll('#cyEType .chip').forEach(function(c){
+/* ============ 任务编辑（任务卡片右下角的 ☰） ============ */
+var teId=null;
+function teTypeSet(v){
+  document.querySelectorAll('#teType .chip').forEach(function(c){
     c.classList.toggle('on',c.getAttribute('data-v')===v);
   });
-  document.getElementById('cyEDaysBox').style.display=v==='weekly'?'block':'none';
-  document.getElementById('cyEDayBox').style.display=v==='monthly'?'block':'none';
-  document.getElementById('cyENBox').style.display=v==='interval'?'block':'none';
+  document.getElementById('teDaysBox').style.display=v==='weekly'?'block':'none';
+  document.getElementById('teDayBox').style.display=v==='monthly'?'block':'none';
+  document.getElementById('teNBox').style.display=v==='interval'?'block':'none';
 }
-function cyETierVal(){ return Number(document.querySelector('#cyETier .chip.on').getAttribute('data-v')) }
-function cyEditHint(){
-  var t=TIERS[cyETierVal()];
-  var bid=document.getElementById('cyEBadge').value;
+function teTierVal(){ return Number(document.querySelector('#teTier .chip.on').getAttribute('data-v')) }
+function teHint(){
+  var t=TIERS[teTierVal()];
+  var bid=document.getElementById('teBadge').value;
   var b=S.badges.filter(function(x){return x.id===bid})[0];
-  document.getElementById('cyETierHint').textContent=
-    '金币 +'+t.gold+' · 经验 +'+(t.exp+(b?SPECIAL_EXP:0))+(b?'（含特殊 +'+SPECIAL_EXP+'）':'');
+  document.getElementById('teTierHint').textContent=
+    '金币 +'+t.gold+' · 经验 '+(t.exp+(b?SPECIAL_EXP:0))+(b?'（含徽章 +'+SPECIAL_EXP+'）':'');
 }
-function cyReadRepeat(){
-  var type=document.querySelector('#cyEType .chip.on').getAttribute('data-v');
+function teReadRepeat(){
+  var type=document.querySelector('#teType .chip.on').getAttribute('data-v');
   var rp={type:type};
   if(type==='weekly'){
     rp.days=Array.prototype.map.call(
-      document.querySelectorAll('#cyEDays .chip.on'),function(c){return Number(c.getAttribute('data-d'))});
+      document.querySelectorAll('#teDays .chip.on'),function(c){return Number(c.getAttribute('data-d'))});
     if(!rp.days.length) return null;
   }else if(type==='monthly'){
-    rp.day=Math.min(31,Math.max(1,Math.floor(Number(document.getElementById('cyEDay').value)||1)));
+    rp.day=Math.min(31,Math.max(1,Math.floor(Number(document.getElementById('teDay').value)||1)));
   }else if(type==='interval'){
-    rp.n=Math.max(1,Math.floor(Number(document.getElementById('cyEN').value)||1));
+    rp.n=Math.max(1,Math.floor(Number(document.getElementById('teN').value)||1));
   }
   return rp;
 }
-function cyOpenEdit(t){
-  cyEditId=t.id;
-  document.getElementById('cyEName').value=t.name||'';
-  document.getElementById('cyEMethod').value=t.method||'';
+/* 按任务类型切换弹窗里该显示哪些栏 */
+function teSync(id){
+  var t=S.tasks.filter(function(x){return x.id===id})[0]; if(!t) return;
+  var ty=typeOf(t);
+  document.getElementById('teKind').textContent=TYPES[ty].name;
+  document.getElementById('teCycBox').style.display=ty==='cycle'?'block':'none';
+  document.getElementById('teDueField').style.display=ty==='long'?'none':'block';
+  document.getElementById('teDueLabel').textContent=ty==='cycle'?'本期截止日期':'截止日期';
+  document.getElementById('teSkip').style.display=ty==='cycle'?'inline-block':'none';
+}
+function openTaskEdit(t){
+  teId=t.id;
+  document.getElementById('teName').value=t.name||'';
+  document.getElementById('teDesc').value=t.method||'';
   var rp=t.repeat||{type:'daily'};
-  cyTypeSet(rp.type);
-  document.querySelectorAll('#cyEDays .chip').forEach(function(c){
+  teTypeSet(rp.type);
+  document.querySelectorAll('#teDays .chip').forEach(function(c){
     c.classList.toggle('on',!!(rp.days&&rp.days.indexOf(Number(c.getAttribute('data-d')))>=0));
   });
-  document.getElementById('cyEDay').value=rp.day||1;
-  document.getElementById('cyEN').value=rp.n||2;
-  document.getElementById('cyEDue').value=t.due||'';
-  document.querySelectorAll('#cyETier .chip').forEach(function(c){
+  document.getElementById('teDay').value=rp.day||1;
+  document.getElementById('teN').value=rp.n||2;
+  document.getElementById('teDue').value=t.due||'';
+  document.querySelectorAll('#teTier .chip').forEach(function(c){
     c.classList.toggle('on',Number(c.getAttribute('data-v'))===Number(t.tier||2));
   });
-  var cur=S.badges.filter(function(x){return x.task===t.id})[0];
-  var opts='<option value="">不绑定徽章</option>';
+  var opts='<option value="">不关联徽章</option>';
   S.badges.forEach(function(b){
     var mine=b.task===t.id;
-    if(b.task&&!mine) return;               /* 已被别的任务占用的徽章不列 */
+    if(b.task&&!mine) return;              /* 已被别的任务占用的徽章不列 */
     opts+='<option value="'+b.id+'"'+(mine?' selected':'')+'>'+esc(b.name)+'（'+Math.min(b.cur,b.target)+'/'+b.target+'）</option>';
   });
-  document.getElementById('cyEBadge').innerHTML=opts;
-  if(cur) document.getElementById('cyEBadge').value=cur.id;
-  cyEditHint();
-  document.getElementById('cyMask').classList.add('show');
+  document.getElementById('teBadge').innerHTML=opts;
+  var cur=S.badges.filter(function(x){return x.task===t.id})[0];
+  document.getElementById('teBadge').value=cur?cur.id:'';
+  teSync(t.id); teHint();
+  document.getElementById('teMask').classList.add('show');
 }
-function cyCloseEdit(){ document.getElementById('cyMask').classList.remove('show'); cyEditId=null }
-document.getElementById('cyX').onclick=cyCloseEdit;
-document.getElementById('cyECancel').onclick=cyCloseEdit;
-document.getElementById('cyMask').onclick=function(e){ if(e.target===this) cyCloseEdit() };
-document.getElementById('cyEType').onclick=function(e){
+function teClose(){ document.getElementById('teMask').classList.remove('show'); teId=null }
+document.getElementById('teX').onclick=teClose;
+document.getElementById('teCancel').onclick=teClose;
+document.getElementById('teMask').onclick=function(e){ if(e.target===this) teClose() };
+document.getElementById('teType').onclick=function(e){
   var b=e.target.closest('.chip'); if(!b) return;
-  cyTypeSet(b.getAttribute('data-v'));
+  teTypeSet(b.getAttribute('data-v'));
 };
-document.getElementById('cyEDays').onclick=function(e){
+document.getElementById('teDays').onclick=function(e){
   var b=e.target.closest('.chip'); if(!b) return;
   b.classList.toggle('on');
 };
-document.getElementById('cyETier').onclick=function(e){
+document.getElementById('teTier').onclick=function(e){
   var b=e.target.closest('.chip'); if(!b) return;
-  document.querySelectorAll('#cyETier .chip').forEach(function(c){c.classList.remove('on')});
-  b.classList.add('on'); cyEditHint();
+  document.querySelectorAll('#teTier .chip').forEach(function(c){c.classList.remove('on')});
+  b.classList.add('on'); teHint();
 };
-document.getElementById('cyEBadge').onchange=cyEditHint;
-document.getElementById('cyESave').onclick=function(){
-  var t=S.tasks.filter(function(x){return x.id===cyEditId})[0];
-  if(!t) return cyCloseEdit();
-  var name=document.getElementById('cyEName').value.trim();
+document.getElementById('teBadge').onchange=teHint;
+document.getElementById('teSave').onclick=function(){
+  var t=S.tasks.filter(function(x){return x.id===teId})[0];
+  if(!t) return teClose();
+  var name=document.getElementById('teName').value.trim();
   if(!name) return toast('名称不能为空');
-  var due=document.getElementById('cyEDue').value;
-  if(!due) return toast('请选择本期截止日期');
-  var rp=cyReadRepeat();
-  if(!rp) return toast('每周至少要选一天');
+  var ty=typeOf(t);
+  if(ty!=='long'){
+    var due=document.getElementById('teDue').value;
+    if(!due) return toast('请选择截止日期');
+    t.due=due;
+  }
+  if(ty==='cycle'){
+    var rp=teReadRepeat();
+    if(!rp) return toast('每周至少要选一天');
+    t.repeat=rp;
+  }
   t.name=name;
-  t.method=document.getElementById('cyEMethod').value.trim();
-  t.repeat=rp; t.type='cycle'; t.due=due;
-  t.tier=cyETierVal();
-  var bid=document.getElementById('cyEBadge').value;
+  t.method=document.getElementById('teDesc').value.trim();
+  t.tier=teTierVal();
+  var bid=document.getElementById('teBadge').value;
   S.badges.forEach(function(b){
     if(b.task===t.id && b.id!==bid) b.task='';   /* 解绑旧徽章 */
-    if(b.id===bid) b.task=t.id;                  /* 绑定新徽章 */
+    if(bid && b.id===bid) b.task=t.id;           /* 绑定新徽章 */
   });
-  save(); render(); cyCloseEdit();
-  toast('已保存，下一期起按新规则生成');
+  save(); render(); teClose(); toast('已保存');
+};
+/* 周期任务：立即换期（原来在「周期任务」面板里，现在放进编辑弹窗） */
+document.getElementById('teSkip').onclick=function(){
+  var t=S.tasks.filter(function(x){return x.id===teId})[0];
+  if(!t||typeOf(t)!=='cycle') return;
+  var warn=t.state==='delivered'?'本期已经交付但还没领奖，直接换期会放弃这份奖励。'
+          :t.state==='claimed'?'本期奖励已经领过了，直接换期会提前进入下一期。'
+          :'本期会直接结束，不发奖励。';
+  confirm2('立即换期','结束「'+t.name+'」的第 '+(t.period||1)+' 期并生成下一期？'+warn,function(){
+    if(t.state!=='claimed') addHistory(t,'skip');
+    spawnNext(t); teClose(); save(); render(); toast('已换期');
+  });
 };
 
 /* ============ 徽章管理 ============ */
@@ -1441,6 +1357,7 @@ document.getElementById('taskList').onclick=function(e){
   var btn=e.target.closest('button[data-act]'); if(!btn) return;
   var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-act');
   var t=S.tasks.filter(function(x){return x.id===id})[0]; if(!t) return;
+  if(act==='edit'){ openTaskEdit(t); return }
   if(act==='deliver'){ t.state='delivered'; toast('已交付，去领取奖励吧'); }
   else if(act==='fail'){
     if(isLong(t)){ t.state='todo'; toast('本次未完成，长期任务保留，可以接着做'); }
@@ -1520,11 +1437,6 @@ document.getElementById('badgeList').onclick=function(e){
       S.badges=S.badges.filter(function(x){return x.id!==id});
       save(); render();
       toast('已兑换「'+nm+'」×'+n+(itm?' · 奖励物品「'+itm+'」已放入背包':''));
-    });
-  }else if(act==='del'){
-    confirm2('删除徽章','确定删除「'+b.name+'」吗？已获得的徽章和奖励物品会保留，徽章任务会留在任务侧变成普通任务。',function(){
-      S.badges=S.badges.filter(function(x){return x.id!==id});
-      save(); render(); toast('已删除');
     });
   }
 };
@@ -1791,7 +1703,7 @@ document.getElementById('page-admin').addEventListener('click',function(e){
   if(!wasOpen) acc.classList.add('open');
 });
 
-function render(){renderTop();renderFilters();renderTasks();renderBag();renderShop();renderAdmin();renderCyc();renderBdg();renderHis()}
+function render(){renderTop();renderFilters();renderTasks();renderBag();renderShop();renderAdmin();renderBdg()}
 
 document.getElementById('tDue').value=addDays(7);
 var ROLLED = autoRoll();
