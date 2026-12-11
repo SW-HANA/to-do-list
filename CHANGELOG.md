@@ -1,5 +1,36 @@
 # 版本历史
 
+## v1.2.2
+
+**APK**：`todos-v1.2.2-debug.apk`（4,223,990 字节，SHA256 `810f64bb1e4acf7b508f4c0d72dec60d061c0eecd53c7480fede914619afb942`）。debug 签名，包名 `com.todos.app`，versionCode 5，versionName 1.2.2，minSdk 23 / targetSdk 35。**覆盖安装 v1.2.1 不丢数据**（包名没再变）。
+
+### 修复：导出备份又变成「复制文本」
+
+- 原因：`@capacitor/filesystem` 7.x 移除了 `androidIsPublicDirectory` 配置（全包搜索无此键），往 `DOCUMENTS` 目录直接写文件在 Android 10+ 的分区存储下会失败，代码于是退到了「弹文本框复制」这条兜底路径
+- 修法：不再依赖 Filesystem 写公共目录，改为**自写原生插件** `SaveFilePlugin`（`apk/android/app/src/main/java/com/todos/app/SaveFilePlugin.java`）
+  - 调 `ACTION_CREATE_DOCUMENT` 弹系统的「保存到」对话框，由用户自己选位置（下载 / 文档 / 网盘），**不需要任何存储权限**，也不受分区存储限制
+  - 用 `@ActivityCallback` 接收选择结果，`openOutputStream(uri, "wt")` 写入并截断，避免同名文件残留
+  - `MainActivity.onCreate` 里在 `super.onCreate` **之前** `registerPlugin(SaveFilePlugin.class)`
+  - 前端用 `Capacitor.registerPlugin('SaveFile')` 取插件（单文件网页没有打包器，不能用 `import`）
+- 分支处理：用户点「取消」不弹任何提示；只有插件真的报错才退到浏览器下载 / 手动复制
+- 顺手删掉 `capacitor.config.json` 里已失效的 `plugins.Filesystem.androidIsPublicDirectory`
+
+### 界面
+
+- 删掉管理页底部的「数据只存在本机，不联网、不上传」提示
+- 删掉字号设置里的「预览」说明框（滑杆和档位标签还在，调整依然即时生效）
+
+### 默认数据
+
+- 出厂任务「欢迎使用」的描述改为 **「点击交付，领取奖励！」**（原来那句讲 ☰ 怎么用的说明去掉了）
+
+### 源码
+
+- `app/index.html`，101,851 字节，SHA256 `e0e963eb9ad9456c2cb73e789d8d6d168a5b74b92f62eb1e3d96bf532a644d92`
+- 新增 `apk/android/app/src/main/java/com/todos/app/SaveFilePlugin.java`（原生保存插件）
+
+---
+
 ## v1.2.1
 
 **APK**：`todos-v1.2.1-debug.apk`（4,221,850 字节，SHA256 `e14227d2411fdeb2b45503f283cd4ec02f5f3ac27e4baa36f847b09d155514ac`）。debug 签名，**包名 `com.todos.app`**（已由 `com.zilv.app` 变更），versionCode 4，versionName 1.2.1，minSdk 23 / targetSdk 35。

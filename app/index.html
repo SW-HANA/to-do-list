@@ -306,9 +306,6 @@ input,select,textarea{font-family:inherit;font-size:calc(15px * var(--fz));-webk
 .fz-scale{display:flex;justify-content:space-between;margin-top:2px;padding:0 3px}
 .fz-scale span{font-size:calc(11px * var(--fz));color:var(--ink-soft)}
 .fz-scale span.on{color:var(--blue-deep);font-weight:700}
-.fz-preview{margin-top:10px;padding:9px 11px;border:1.5px dashed var(--blue-light);border-radius:7px;
-  background:#F7FAFF;color:var(--ink-soft);font-size:calc(13px * var(--fz));line-height:1.55}
-.fz-preview b{color:var(--ink)}
 
 /* 关于 / 版本信息（管理页最底部） */
 .about{text-align:center;padding:22px 10px 8px;color:var(--ink-soft);
@@ -319,7 +316,6 @@ input,select,textarea{font-family:inherit;font-size:calc(15px * var(--fz));-webk
   font-variant-numeric:tabular-nums}
 .about .ab-line{color:var(--ink-soft)}
 .about .ab-line a{color:var(--blue);text-decoration:none}
-.about .ab-tip{margin-top:6px;font-size:calc(11px * var(--fz));color:#93A3BC}
 
 /* 番茄钟 */
 .pomo{text-align:center;padding:6px 0 2px}
@@ -541,7 +537,6 @@ input,select,textarea{font-family:inherit;font-size:calc(15px * var(--fz));-webk
           <div class="fz-scale" id="fzScale">
             <span data-i="0">小</span><span data-i="1" class="on">标准</span><span data-i="2">大</span><span data-i="3">特大</span>
           </div>
-          <div class="fz-preview" id="fzPreview"><b>预览</b>：任务名称、描述和按钮的字号会一起变，立即生效。</div>
         </div>
         <div class="card">
           <div class="field"><label>每日获取金币上限</label>
@@ -589,10 +584,9 @@ input,select,textarea{font-family:inherit;font-size:calc(15px * var(--fz));-webk
     <!-- 关于：版本号与作者（管理页最底部） -->
     <div class="about">
       <div class="ab-name">任务</div>
-      <div><span class="ab-ver" id="abVer">v1.2.1</span></div>
+      <div><span class="ab-ver" id="abVer">v1.2.2</span></div>
       <div class="ab-line">作者 <b id="abAuthor">SWHana</b></div>
       <div class="ab-line"><a href="https://github.com/SW-HANA/to-do-list" target="_blank" rel="noopener">github.com/SW-HANA/to-do-list</a></div>
-      <div class="ab-tip">数据只存在本机，不联网、不上传</div>
     </div>
   </div>
 </div>
@@ -729,7 +723,7 @@ input,select,textarea{font-family:inherit;font-size:calc(15px * var(--fz));-webk
 <script>
 var KEY = 'todos_app_v1';
 var OLD_KEY = 'zilv_app_v1';   /* v1.2 及更早用的 key，读到就搬到新 key */
-var APP_VER = '1.2.1';
+var APP_VER = '1.2.2';
 var APP_AUTHOR = 'SWHana';
 /* 字号四档：值 × 正文字号 */
 var FZ_STEPS = [0.92, 1, 1.12, 1.24];
@@ -819,7 +813,7 @@ function seed(){
     gold:0, exp:0, level:1, spent:0,
     /* 刚装好只留一条示例任务：一次性、小档 */
     tasks:[
-      {id:'t1',name:'欢迎使用',method:'点右下角的 ☰ 可以改这条任务，或者先删掉它',due:addDays(7),tier:1,state:'todo',type:'once'}
+      {id:'t1',name:'欢迎使用',method:'点击交付，领取奖励！',due:addDays(7),tier:1,state:'todo',type:'once'}
     ],
     badges:[],
     items:{}, logs:[], history:[], pomoCount:{}, pomoDate:todayStr(),
@@ -1644,7 +1638,10 @@ document.getElementById('tAdd').onclick=function(){
   TF.clear();
   save(); render(); toast(task.repeat?'周期任务已创建':'任务已创建'); go('task');
 };
-/* 导出备份：优先用 Capacitor 原生写文件；没有就退回浏览器下载；再不行弹文本框让主人复制 */
+/* 导出备份：
+   1) App 里 → 调原生 SaveFile 插件，弹系统的「保存到」对话框，由用户挑位置（下载/文档/网盘），无需存储权限
+   2) 浏览器里 → 直接触发下载
+   3) 两者都不行 → 弹文本框让主人手动复制（保底，正常不会走到） */
 function exportText(){ return JSON.stringify(S,null,2) }
 function exportFallback(txt,name){
   var box=document.getElementById('expMask');
@@ -1664,18 +1661,36 @@ document.getElementById('expCopy').onclick=function(){
 };
 document.getElementById('expBtn').onclick=function(){
   var txt=exportText(), name='todos-backup-'+todayStr()+'.json';
-  var cap=window.Capacitor;
-  if(cap && cap.Plugins && cap.Plugins.Filesystem){
-    /* Android：写到 Documents 目录 */
-    cap.Plugins.Filesystem.writeFile({
-      path:name, data:txt, directory:'DOCUMENTS', encoding:'utf8'
-    }).then(function(){
-      toast('已保存到「文档」/'+name);
-    },function(){
-      exportFallback(txt,name);
+  var save=nativeSaveFile();
+
+  /* ① 原生：弹系统「保存到」对话框 */
+  if(save){
+    save.saveText({filename:name, content:txt, mime:'application/json'}).then(function(){
+      toast('备份已保存');
+    },function(err){
+      var msg=(err&&(err.message||err.error||err))+'';
+      if(msg.indexOf('cancel')>=0){ return }          /* 用户自己点了取消，不打扰 */
+      /* 插件出错才退到浏览器下载/复制 */
+      downloadOrCopy(txt,name);
     });
     return;
   }
+  downloadOrCopy(txt,name);
+};
+/* 取原生保存插件：单文件网页没有打包器，只能走 Capacitor 的全局注册入口 */
+function nativeSaveFile(){
+  var cap=window.Capacitor;
+  if(!cap) return null;
+  try{
+    if(cap.Plugins && cap.Plugins.SaveFile && typeof cap.Plugins.SaveFile.saveText==='function') return cap.Plugins.SaveFile;
+    if(typeof cap.registerPlugin==='function'){
+      var p=cap.registerPlugin('SaveFile');
+      if(p && typeof p.saveText==='function') return p;
+    }
+  }catch(e){}
+  return null;
+}
+function downloadOrCopy(txt,name){
   try{
     var blob=new Blob([txt],{type:'application/json'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -1683,7 +1698,7 @@ document.getElementById('expBtn').onclick=function(){
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() },1000);
     toast('备份已导出');
   }catch(e){ exportFallback(txt,name) }
-};
+}
 document.getElementById('impBtn').onclick=function(){document.getElementById('impFile').click()};
 document.getElementById('impFile').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;

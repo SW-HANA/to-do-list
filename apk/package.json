@@ -1,6 +1,6 @@
 {
   "name": "todos-app",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "自律 App（任务 / 商店 / 管理），单文件 HTML 封装为安卓 APK",
   "scripts": {

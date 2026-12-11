@@ -7,10 +7,5 @@
   },
   "android": {
     "allowMixedContent": true
-  },
-  "plugins": {
-    "Filesystem": {
-      "androidIsPublicDirectory": true
-    }
   }
 }

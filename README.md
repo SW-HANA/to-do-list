@@ -29,7 +29,7 @@
 
 ## 下载安装
 
-到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `todos-v1.2.1-debug.apk`（**debug 签名**，自用装机够用）。
+到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `todos-v1.2.2-debug.apk`（**debug 签名**，自用装机够用）。
 
 - 包名 `com.todos.app`，`minSdkVersion 23`（Android 6.0+）
 
@@ -48,6 +48,7 @@ apk/package.json              依赖与打包脚本
 apk/tools/sync-web.js         把 app/index.html 复制到 apk/public/
 apk/tools/build-apk.ps1       一键打包（同步网页 → cap sync → gradlew assembleDebug）
 apk/android/                  Capacitor 生成的安卓工程
+apk/android/app/src/main/java/com/todos/app/SaveFilePlugin.java   自写原生插件：调系统「保存到」对话框写文件
 docs/screenshots/             README 用的应用截图
 ```
 
@@ -72,6 +73,7 @@ npm run apk:release    # release，需先配签名
 
 见 [CHANGELOG.md](CHANGELOG.md)。
 
+- **v1.2.2** — 修好导出备份（改走系统「保存到」对话框，不再退化成复制文本）；删掉底部隐私提示与字号「预览」框；出厂任务描述改为「点击交付，领取奖励！」
 - **v1.2.1** — 英文标识 zilv → todos（包名 `com.todos.app`、APK 名、备份文件名、存储 key）；设置里加**字号调节**（滑杆四档 92% / 100% / 112% / 124%）；管理页底部显示版本号与作者
 - **v1.2** — 筛选加「今日内」、删历史入口、任务卡片 ☰ 编辑、描述独立成行、删「周期任务」面板、徽章改「徽章管理」、刘海屏适配、背景改纯白、出厂只留一条示例任务
 - **v1.1** — 换期逻辑重做、设置面板、徽章并入创建任务、兑换历史、蓝白配色改版、应用名改为「任务」
