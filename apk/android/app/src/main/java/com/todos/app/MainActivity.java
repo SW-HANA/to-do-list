@@ -1,4 +1,4 @@
-package com.zilv.app;
+package com.todos.app;
 
 import com.getcapacitor.BridgeActivity;
 

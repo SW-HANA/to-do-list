@@ -27,7 +27,7 @@ Pop-Location
 
 $task = if ($Release) { 'assembleRelease' } else { 'assembleDebug' }
 $variant = if ($Release) { 'release' } else { 'debug' }
-$apkName = if ($Release) { 'zilv-release.apk' } else { 'zilv-debug.apk' }
+$apkName = if ($Release) { 'todos-release.apk' } else { 'todos-debug.apk' }
 
 # 版本号取自 android/app/build.gradle 的 versionName，额外产出一份带版本号的副本
 $ver = '0.0'
@@ -36,7 +36,7 @@ if (Test-Path $gradleFile) {
     $m = [regex]::Match((Get-Content $gradleFile -Raw), 'versionName\s+"([^"]+)"')
     if ($m.Success) { $ver = $m.Groups[1].Value }
 }
-$apkVerName = if ($Release) { "zilv-v$ver-release.apk" } else { "zilv-v$ver-debug.apk" }
+$apkVerName = if ($Release) { "todos-v$ver-release.apk" } else { "todos-v$ver-debug.apk" }
 
 Write-Host "== gradle $task ==" -ForegroundColor Cyan
 Push-Location "$root\android"

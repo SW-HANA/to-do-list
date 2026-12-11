@@ -1,5 +1,5 @@
 {
-  "appId": "com.zilv.app",
+  "appId": "com.todos.app",
   "appName": "任务",
   "webDir": "public",
   "server": {

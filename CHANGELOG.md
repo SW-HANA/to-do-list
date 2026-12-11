@@ -1,5 +1,42 @@
 # 版本历史
 
+## v1.2.1
+
+**APK**：`todos-v1.2.1-debug.apk`（4,221,850 字节，SHA256 `e14227d2411fdeb2b45503f283cd4ec02f5f3ac27e4baa36f847b09d155514ac`）。debug 签名，**包名 `com.todos.app`**（已由 `com.zilv.app` 变更），versionCode 4，versionName 1.2.1，minSdk 23 / targetSdk 35。
+
+> ⚠️ **换了包名，等于换了一个 App**，不能覆盖升级。旧版数据不会自动带过来：
+> 1. 在旧版（v1.2 及更早）的「设置 → 导出备份」保存 `zilv-backup-日期.json`
+> 2. 安装新版 v1.2.1
+> 3. 新版「设置 → 导入备份」选中那个 json
+> 4. 确认数据都在后，卸载旧版（否则桌面会有两个都叫「任务」的图标）
+
+### 英文标识 zilv → todos
+
+- 包名 `com.zilv.app` → **`com.todos.app`**：`applicationId`、`namespace`、`MainActivity` 所在包目录、`strings.xml` 的 `package_name` / `custom_url_scheme` 全部同步
+- APK 文件名 `zilv-*.apk` → **`todos-*.apk`**（`todos-debug.apk` / `todos-v1.2.1-debug.apk`）
+- npm 包名 `zilv-app` → `todos-app`；打包脚本里两处产物名同步
+- 导出的备份文件名 `zilv-backup-日期.json` → **`todos-backup-日期.json`**
+- 本地存储 key `zilv_app_v1` → **`todos_app_v1`**，并保留旧 key 读取：启动时若发现旧 key 有数据，会整段搬到新 key 并删掉旧 key（同源场景下自动迁移；跨 App 仍需走导出/导入）
+
+### 新增：字号调节
+
+- 设置面板最上方新增「字号」，**滑杆吸附四档**：小 92% / 标准 100% / 大 112% / 特大 124%
+- 拖动即时预览，松手落库；下方「小 / 标准 / 大 / 特大」四个标签也可直接点选
+- 只缩放 22px 及以下的正文字号（任务名、描述、按钮、提示、标签栏等）；等级圆环里的 38px 数字和开屏 44px 标题保持固定，避免撑破布局
+- 进 App 时在 `<head>` 里先套用已保存的档位，避免启动瞬间尺寸跳一下
+- 档位存进本地数据（`fzIdx`），导入导出备份会一起带走
+
+### 新增：版本号与作者
+
+- 管理页**最底部**新增一块关于信息：应用名「任务」、版本号徽标 `v1.2.1`、作者 `SWHana`、GitHub 仓库地址、「数据只存在本机，不联网、不上传」提示
+- 版本号统一由脚本里的 `APP_VER` 常量提供（`app/index.html` 顶部），改版本时改这一处即可
+
+### 源码
+
+- `app/index.html`，101,532 字节，SHA256 `17ff190fb5d73a3bb2123ce305230ac3dcfe618cd9752dca898ebaf1c2f99e10`
+
+---
+
 ## v1.2
 
 **APK**：`zilv-v1.2-debug.apk`（4,219,263 字节，SHA256 `e68714a3cc7235a48ba5f82d02c321311781a2c230bc6d5f3036188085fc99a5`）。debug 签名，包名 `com.zilv.app`，versionCode 3，versionName 1.2，minSdk 23 / targetSdk 35。覆盖安装不丢数据。
