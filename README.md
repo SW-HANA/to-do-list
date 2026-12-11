@@ -29,7 +29,7 @@
 
 ## 下载安装
 
-到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `todos-v1.2.2-debug.apk`（**debug 签名**，自用装机够用）。
+到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `todos-v1.2.3-debug.apk`（**debug 签名**，自用装机够用）。
 
 - 包名 `com.todos.app`，`minSdkVersion 23`（Android 6.0+）
 
@@ -73,6 +73,7 @@ npm run apk:release    # release，需先配签名
 
 见 [CHANGELOG.md](CHANGELOG.md)。
 
+- **v1.2.3** — 删掉字号调节（设置回到 3 张卡）；交付后隐藏 ☰ / ✕，「已交付 / 撤回 / 领取奖励」按自然宽度排列且「领取奖励」靠右；开屏加标语「进度，看得见」与底部版本号；管理页版本号挪到「任务」右侧；筛选去掉「一月内」（剩 4 项）
 - **v1.2.2** — 修好导出备份（改走系统「保存到」对话框，不再退化成复制文本）；删掉底部隐私提示与字号「预览」框；出厂任务描述改为「点击交付，领取奖励！」
 - **v1.2.1** — 英文标识 zilv → todos（包名 `com.todos.app`、APK 名、备份文件名、存储 key）；设置里加**字号调节**（滑杆四档 92% / 100% / 112% / 124%）；管理页底部显示版本号与作者
 - **v1.2** — 筛选加「今日内」、删历史入口、任务卡片 ☰ 编辑、描述独立成行、删「周期任务」面板、徽章改「徽章管理」、刘海屏适配、背景改纯白、出厂只留一条示例任务
