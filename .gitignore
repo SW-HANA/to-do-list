@@ -1,0 +1,24 @@
+# WorkBuddy 工程数据（不是项目内容）
+.workbuddy/
+
+# 依赖
+apk/node_modules/
+
+# 产物
+apk/public/
+apk/dist/
+apk/android/build/
+apk/android/app/build/
+apk/android/.gradle/
+apk/android/local.properties
+apk/android/app/src/main/assets/public/
+apk/android/app/src/main/assets/capacitor.config.json
+apk/android/app/src/main/assets/capacitor.plugins.json
+apk/android/capacitor-cordova-android-plugins/
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+
+# 内部交接文档（不是项目内容）
+交接文档-GitHub发布.md

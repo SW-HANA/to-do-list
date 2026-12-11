@@ -1,0 +1,19 @@
+{
+  "name": "zilv-app",
+  "version": "1.1.0",
+  "private": true,
+  "description": "自律 App（任务 / 商店 / 管理），单文件 HTML 封装为安卓 APK",
+  "scripts": {
+    "sync": "node tools/sync-web.js",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android",
+    "apk": "powershell -ExecutionPolicy Bypass -File tools/build-apk.ps1",
+    "apk:release": "powershell -ExecutionPolicy Bypass -File tools/build-apk.ps1 -Release"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0"
+  }
+}

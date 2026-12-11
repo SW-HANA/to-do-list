@@ -1,0 +1,60 @@
+# 任务
+
+个人自用的安卓自律 App。三个页面：**任务 / 商店 / 管理**。
+
+单文件网页（`app/index.html`，CSS/JS 全内联、图标 base64 内嵌）用 Capacitor 封装成 APK，**没有后端、没有账号**，数据全部存在手机本地的 `localStorage` 里。
+
+## 功能
+
+- **任务**：一次性任务、周期性任务、徽章任务三类。周期性任务在到期日次日 0 点换期（领奖后的保留到 0 点再删旧期；已交付未领奖的 0 点换期、奖励作废并记历史；未完成的记「到期自动结束」）；也可手动「立即换期」
+- **商店**：用金币换奖励，含背包、兑换历史（累计支出 / 笔数 / 完整流水，最新在前，最多 300 条）
+- **管理**：创建任务与徽章、周期任务管理、设置（每日金币上限、小 / 中 / 大三档任务奖励的金币与经验，可恢复默认）、数据面板
+- 金币与经验、等级，开屏动画
+
+## 下载安装
+
+到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `zilv-v1.1-debug.apk`（**debug 签名**，自用装机够用）。
+
+- 包名 `com.zilv.app`，`minSdkVersion 23`（Android 6.0+）
+- appId 从未变过，新版本是**覆盖升级**，本地数据不会丢
+
+> 想用 release 签名的话需要自己先配好签名，见 `apk/tools/build-apk.ps1` 的 `-Release` 分支。
+
+## 目录结构
+
+```
+app/index.html                唯一的网页源码（全部页面/样式/脚本都在这里）
+apk/capacitor.config.json     Capacitor 配置（appId com.zilv.app，appName 任务）
+apk/package.json              依赖与打包脚本
+apk/tools/sync-web.js         把 app/index.html 复制到 apk/public/
+apk/tools/build-apk.ps1       一键打包（同步网页 → cap sync → gradlew assembleDebug）
+apk/android/                  Capacitor 生成的安卓工程
+```
+
+`apk/public/`、`apk/dist/`、`apk/node_modules/`、`apk/android/**/build/`、`apk/android/.gradle/` 都是产物或缓存，已在 `.gitignore` 里忽略。**APK 不进 git，只作为 Release 附件发布。**
+
+## 自行构建
+
+需要 Node.js、JDK 21、Android SDK。脚本默认从 `%LOCALAPPDATA%\AndroidTools\jdk21` 和 `%LOCALAPPDATA%\AndroidTools\sdk` 找，缺了会直接报错。
+
+```bash
+cd apk
+npm install
+npm run apk            # debug
+npm run apk:release    # release，需先配签名
+```
+
+产物落在 `apk/dist/`，脚本会额外复制一份带版本号的 `zilv-v<versionName>-debug.apk`。
+
+**改版本号要同时改两处**：`apk/android/app/build.gradle` 的 `versionCode`（每次 +1）和 `versionName`；`apk/package.json` 的 `version` 建议同步。
+
+## 版本历史
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
+- **v1.1** — 换期逻辑重做、设置面板、徽章并入创建任务、兑换历史、蓝白配色改版、应用名改为「任务」
+- **v1.0** — 首个可用版本（2026-12-10 打包）。产物已被 v1.1 覆盖，未保留独立安装包，源码也没有快照
+
+## 数据与隐私
+
+所有数据只在手机上：`localStorage` 的 `zilv_app_v1` 一个 key。卸载 App 或清除应用数据会丢档，App 本身不联网、不上传任何东西。

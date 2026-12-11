@@ -1,0 +1,16 @@
+{
+  "appId": "com.zilv.app",
+  "appName": "任务",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "Filesystem": {
+      "androidIsPublicDirectory": true
+    }
+  }
+}

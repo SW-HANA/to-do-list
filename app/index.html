@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#F3F8FF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>任务</title>
+<style>
+:root{
+  --bg:#F3F8FF;
+  --card:#FFFFFF;
+  --blue:#2F7BFF;
+  --blue-deep:#1B5FD9;
+  --blue-light:#BBD6FF;
+  --ink:#14233B;
+  --ink-soft:#5C6F8C;
+  --line:#DCE8FA;
+  --ok:#2F9E6E;
+  --warn:#E8590C;
+  --gold:#F5A623;
+  --gold-deep:#C97A00;
+  --gold-light:#FFE9A6;
+  --gold-ink:#7A4A00;
+  --yellow:#E6A700;
+  --yellow-border:#F8DC7A;
+  --yellow-bg:#FFFBEB;
+  --red:#E5484D;
+  --red-light:#F7B4B6;
+  --red-bg:#FFF5F5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:15px;line-height:1.5}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;-webkit-user-select:text;user-select:text}
+
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);
+  border-left:1px solid var(--line);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+
+.lv-ring{display:flex;justify-content:center;margin:4px 0 12px}
+.lv-circle{width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:transparent;
+  border:7px solid var(--blue);box-shadow:0 0 0 4px #DCE9FF,0 4px 12px rgba(27,95,217,.18)}
+.lv-circle .lb{font-size:12px;line-height:1;color:var(--blue);letter-spacing:1px;margin-bottom:2px}
+.lv-circle .num{font-size:38px;font-weight:800;line-height:1;color:var(--blue-deep);
+  font-variant-numeric:tabular-nums}
+
+/* 顶部状态栏（仅管理侧显示） */
+.top{padding:16px 16px 12px;background:linear-gradient(180deg,#E4EEFF,#F3F8FF)}
+.lv-ring{display:flex;justify-content:center;margin-bottom:12px}
+.lv-circle{width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:transparent;
+  border:7px solid var(--blue);box-shadow:0 0 0 4px #DCE9FF,0 4px 12px rgba(27,95,217,.18)}
+.lv-circle .lb{font-size:12px;line-height:1;color:var(--blue);letter-spacing:1px;margin-bottom:2px}
+.lv-circle .num{font-size:38px;font-weight:800;line-height:1;color:var(--blue-deep);
+  font-variant-numeric:tabular-nums}
+.exp-bar{height:12px;border-radius:3px;background:#E3EEFF;border:1px solid var(--blue-light);
+  overflow:hidden}
+.exp-fill{height:100%;background:linear-gradient(90deg,#7FB4FF,#2F7BFF);border-radius:3px;
+  transition:width .3s}
+.exp-text{font-size:12px;color:var(--ink-soft);margin-top:5px;text-align:center}
+.exp-text b{color:var(--blue-deep)}
+
+/* 小号状态显示（等级 / 金币） */
+.hud{display:flex;align-items:center;gap:7px}
+.mini{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--blue-light);
+  background:var(--card);border-radius:6px;padding:5px 10px 5px 6px;font-size:13px;
+  font-weight:600;color:var(--ink-soft);line-height:1}
+.mini b{color:var(--blue-deep);font-weight:700;font-variant-numeric:tabular-nums}
+.mini-ring{width:21px;height:21px;border-radius:50%;border:2.5px solid var(--blue);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;
+  color:var(--blue-deep);background:transparent;letter-spacing:0}
+.mini-coin{width:21px;height:21px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));border:1.5px solid var(--gold-deep);
+  color:var(--gold-ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}
+
+/* 底部 Tab */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  display:flex;background:var(--card);border-top:1.5px solid var(--blue-light);
+  padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
+.tab{flex:1;border:none;background:transparent;color:var(--ink-soft);padding:6px 0 4px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;border-radius:6px}
+.tab .ico{width:22px;height:22px}
+.tab.on{color:var(--blue);font-weight:600;background:#EAF2FF}
+
+/* 页面 */
+.page{display:none;padding:12px 14px 8px}
+.page.on{display:block}
+.sec-title{font-size:13px;color:var(--ink-soft);margin:14px 2px 8px;display:flex;align-items:center;gap:6px}
+.sec-title::before{content:"";width:4px;height:13px;background:var(--blue);border-radius:4px}
+
+.card{background:var(--card);border:1.5px solid var(--blue-light);border-radius:8px;
+  padding:12px 13px;margin-bottom:10px}
+
+/* 筛选 */
+.filters{display:flex;gap:7px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.filters::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--blue-light);background:var(--card);color:var(--ink-soft);
+  border-radius:6px;padding:5px 13px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+
+/* 任务卡片 */
+.task-h{display:flex;align-items:flex-start;gap:8px}
+.task-name{flex:1;font-weight:600;font-size:16px}
+.tag{font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid var(--blue-light);
+  color:var(--ink-soft);background:#EAF2FF;white-space:nowrap}
+.tag.lv1{border-color:#B2D8C4;background:#EAF7F0;color:var(--ok)}
+.tag.lv2{border-color:var(--blue-light);background:#EAF2FF;color:var(--blue-deep)}
+.tag.lv3{border-color:var(--blue);background:#E0ECFF;color:var(--blue-deep)}
+.tag.cyc{border-color:#A9D8F5;background:#E8F6FF;color:#0A6FA8}
+.tag.bdg{border-color:#C9D2FF;background:#EDF0FF;color:#3F51B5}
+/* 任务类型图标（卡片右上角） */
+.ticon{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;border:1.5px solid}
+.ticon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.ticon.once{border-color:var(--blue-light);background:#EAF2FF;color:var(--blue-deep)}
+.ticon.cycle{border-color:#A9D8F5;background:#E8F6FF;color:#0A6FA8}
+.ticon.long{border-color:#C9D2FF;background:#EDF0FF;color:#3F51B5}
+.task-meta{font-size:12px;color:var(--ink-soft);margin-top:5px}
+.due.over{color:var(--warn);font-weight:600}
+.due.soon{color:var(--blue-deep)}
+.rewards{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.rw{font-size:12px;padding:3px 9px;border-radius:4px;background:#EAF2FF;
+  border:1px solid var(--blue-light);color:var(--blue-deep)}
+.rw b{color:var(--blue-deep)}
+.rw.badge{background:#EDF0FF;border-color:#C9D2FF;color:#3F51B5}
+.acts{display:flex;gap:8px;margin-top:11px;align-items:center}
+.btn{border-radius:6px;padding:8px 14px;font-size:14px;border:1.5px solid var(--blue-light);
+  background:var(--card);color:var(--ink);font-weight:500}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink-soft)}
+.btn.icon{padding:8px 10px;font-size:15px;line-height:1}
+.btn.icon.undo{color:var(--red);border-color:var(--red-light);background:var(--red-bg)}
+.btn.gold{background:var(--yellow-bg);border-color:var(--yellow-border);
+  color:var(--yellow);font-weight:600}
+.btn:disabled{opacity:.45}
+.state-done{font-size:13px;color:var(--ok);font-weight:600}
+.state-fail{font-size:13px;color:var(--ink-soft)}
+.task.done{opacity:.72}
+.task.fail{opacity:.6;background:#F5F8FD}
+.empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:26px 10px}
+
+/* 背包 */
+.bag-btn{display:flex;align-items:center;gap:6px;border:1.5px solid var(--blue-light);
+  background:var(--card);color:var(--ink);border-radius:6px;padding:6px 13px 6px 10px;
+  font-size:13px;font-weight:600}
+.bag-btn svg{width:18px;height:18px}
+.bag-btn .dot{background:var(--blue);color:#fff;border-radius:4px;font-size:11px;
+  padding:0 6px;line-height:16px;font-weight:600}
+.shop-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.shop-h .sec-title{margin:10px 2px 8px}
+
+.bag-mask{position:fixed;inset:0;background:rgba(20,35,59,.5);display:none;
+  align-items:center;justify-content:center;z-index:60;padding:18px}
+.bag-mask.show{display:flex}
+.bag-dlg{background:var(--bg);border:2px solid var(--blue-light);border-radius:8px;
+  width:100%;max-width:390px;max-height:82vh;display:flex;flex-direction:column;
+  padding:14px 14px 16px;box-shadow:0 10px 30px rgba(20,35,59,.25)}
+.bag-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bag-h .t{flex:1;font-size:16px;font-weight:600}
+.bag-h .t small{font-size:12px;color:var(--ink-soft);font-weight:400;margin-left:6px}
+.bag-x{border:1.5px solid var(--blue-light);background:var(--card);border-radius:50%;
+  width:30px;height:30px;font-size:15px;line-height:1;color:var(--ink-soft)}
+.bag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;overflow:auto;
+  padding:2px 2px 6px}
+.item{background:var(--card);border:1.5px solid var(--blue-light);border-radius:8px;
+  padding:10px 6px 8px;text-align:center;position:relative}
+.item.sel{box-shadow:0 0 0 2px var(--blue) inset}
+.item.locked{background:#F5F8FD;border-color:var(--line)}
+.item-ic{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-weight:700;font-size:19px;border:2px solid}
+.item-ic.coin{background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  border-color:var(--gold-deep);color:var(--gold-ink)}
+.item-ic.medal{background:linear-gradient(135deg,#9CC5FF,#2F7BFF);border-color:#1B5FD9;color:#fff}
+.item-ic.locked{background:#EDF2FA;border-color:#D5E1F2;color:#A7B6CC}
+.item-ic.gift{background:linear-gradient(135deg,#D9F0FF,#38BDF8);border-color:#0EA5E9;color:#fff}
+.item-nm{font-size:13px;font-weight:600;line-height:1.3}
+.item-qt{font-size:13px;color:var(--blue-deep);font-weight:700;margin-top:2px}
+.item.locked .item-qt{color:var(--ink-soft);font-weight:500}
+.item-rar{position:absolute;top:6px;right:7px;font-size:10px;color:var(--ink-soft)}
+.bag-detail{margin-top:10px;background:var(--card);border:1.5px solid var(--blue-light);
+  border-radius:8px;padding:10px 12px;font-size:13px}
+.bag-detail .dt{font-weight:600;margin-bottom:3px}
+.bag-detail .dd{color:var(--ink-soft);font-size:12px}
+.bag-empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:26px 10px}
+
+/* 管理面板里的条目（周期任务 / 徽章） */
+.mg-row{background:var(--card);border:1.5px solid var(--line);border-radius:8px;
+  padding:10px 11px;margin-bottom:8px}
+.mg-row:last-child{margin-bottom:0}
+.mg-h{display:flex;align-items:center;gap:8px}
+.mg-n{flex:1;min-width:0;font-weight:600;font-size:14.5px;line-height:1.3}
+.mg-m{font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.55}
+.mg-m b{color:var(--blue-deep)}
+.mg-acts{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.mg-acts .btn{padding:6px 11px;font-size:13px}
+.mg-row.bound{border-color:var(--blue-light)}
+.mg-tag{flex:none;font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid var(--blue-light);
+  background:#EAF2FF;color:var(--blue-deep);white-space:nowrap}
+.mg-tag.todo{border-color:#B2D8C4;background:#EAF7F0;color:var(--ok)}
+.mg-tag.wait{border-color:var(--blue);background:#E0ECFF;color:var(--blue-deep)}
+.mg-bar{height:8px;border-radius:3px;background:#E3EEFF;border:1px solid var(--blue-light);
+  overflow:hidden;margin-top:7px}
+.mg-bar i{display:block;height:100%;background:linear-gradient(90deg,#7FB4FF,#2F7BFF);border-radius:3px}
+
+/* 周期任务历史 */
+.his-list{overflow:auto;padding:2px 2px 4px}
+.his-row{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px}
+.his-l{flex:1;min-width:0}
+.his-n{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.his-m{font-size:11.5px;color:var(--ink-soft);margin-top:3px}
+.his-r{flex:none;font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid;white-space:nowrap}
+.his-r.ok{border-color:#B2D8C4;background:#EAF7F0;color:var(--ok)}
+.his-r.bad{border-color:#9FB4D4;background:#EEF3FB;color:#3A5378}
+.his-r.auto{border-color:var(--blue-light);background:#EAF2FF;color:var(--blue-deep)}
+
+/* 商店 */
+.exch{display:flex;align-items:center;gap:8px;margin-top:8px}
+.exch input{flex:1;min-width:0;border:1.5px solid var(--blue-light);border-radius:6px;
+  padding:8px 10px;background:#fff;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink-soft);margin-top:7px}
+.sum-row{display:flex;gap:8px;margin-bottom:10px}
+.sum{flex:1;min-width:0;background:#EAF2FF;border:1px solid var(--blue-light);
+  border-radius:6px;padding:7px 8px;text-align:center}
+.sum span{display:block;font-size:11.5px;color:var(--ink-soft);line-height:1.3}
+.sum b{display:block;font-size:15px;color:var(--blue-deep);font-weight:700;
+  font-variant-numeric:tabular-nums;line-height:1.4}
+.log-list{max-height:300px;overflow:auto;padding-right:2px}
+.log-list::-webkit-scrollbar{width:4px}
+.log-list::-webkit-scrollbar-thumb{background:var(--blue-light);border-radius:4px}
+.log{font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;
+  align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.log:last-child{border-bottom:none}
+.log b{color:var(--blue-deep);font-weight:600}
+
+.badge-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.badge-row:last-child{border-bottom:none}
+.badge-h{display:flex;align-items:center;gap:8px}
+.badge-ico{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#9CC5FF,#2F7BFF);
+  border:1.5px solid #1B5FD9;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex:none}
+.badge-name{flex:1;font-weight:600}
+.badge-num{font-size:13px;color:var(--ink-soft)}
+.badge-num b{color:var(--blue-deep);font-size:15px}
+.pbar{height:9px;border-radius:3px;background:#E3EEFF;border:1px solid var(--blue-light);
+  overflow:hidden;margin-top:8px}
+.pfill{height:100%;background:linear-gradient(90deg,#7FB4FF,#2F7BFF);border-radius:3px;
+  transition:width .3s}
+.badge-foot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;gap:8px}
+.badge-foot .hint{margin:0;flex:1}
+
+/* 管理 */
+.acc{margin:10px 0}
+.acc-h{width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
+  background:var(--card);border:1.5px solid var(--blue-light);border-radius:8px;padding:12px 13px;
+  font:inherit;color:var(--ink);transition:background .2s,border-color .2s}
+.acc-h:hover{background:#F0F6FF}
+.acc-ico{width:30px;height:30px;flex:none;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;background:#EAF2FF;border:1.5px solid var(--blue-light);
+  color:var(--blue-deep)}
+.acc-t{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25}
+.acc-t em{font-style:normal;color:var(--blue-deep);font-weight:600;font-size:13px;margin-left:6px}
+.acc-arrow{width:9px;height:9px;flex:none;border-right:2px solid var(--ink-soft);
+  border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);margin-right:3px;
+  transition:transform .25s}
+.acc-b{display:none;padding-top:10px}
+.acc.open .acc-b{display:block}
+.acc.open .acc-h{border-color:var(--blue);background:#EAF2FF}
+.acc.open .acc-ico{background:var(--blue);border-color:var(--blue);color:#fff}
+.acc.open .acc-arrow{transform:rotate(-135deg);border-color:var(--blue)}
+
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px}
+.field input,.field select{width:100%;border:1.5px solid var(--blue-light);border-radius:6px;
+  padding:8px 10px;background:#fff;color:var(--ink)}
+.seg{display:flex;gap:7px}
+.seg .chip{flex:1;text-align:center;padding:7px 0}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap .chip{flex:0 0 auto;min-width:38px;padding:7px 10px}
+.tier-hint{font-size:12px;color:var(--ink-soft);margin-top:6px}
+.tier-pair{display:flex;gap:8px}
+.tier-pair input{flex:1;min-width:0}
+
+/* 番茄钟 */
+.pomo{text-align:center;padding:6px 0 2px}
+.pomo-time{font-size:44px;font-weight:700;letter-spacing:1px;color:var(--blue-deep);
+  font-variant-numeric:tabular-nums}
+.pomo-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.pomo .acts{justify-content:center}
+
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;font-size:13px;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:40;white-space:nowrap;max-width:90%}
+.toast.show{opacity:.95;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(20,35,59,.45);display:none;align-items:center;
+  justify-content:center;z-index:50;padding:20px}
+.mask.show{display:flex}
+.dlg{background:var(--card);border:2px solid var(--blue-light);border-radius:8px;padding:18px 16px;
+  width:100%;max-width:340px}
+.dlg h3{margin:0 0 8px;font-size:16px}
+.dlg p{margin:0 0 14px;font-size:13px;color:var(--ink-soft)}
+.dlg .acts{justify-content:flex-end;margin-top:0}
+
+/* 开屏动画 */
+.splash{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#E4EEFF,#F3F8FF);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .45s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.sp-icon{width:104px;height:104px;border-radius:24px;display:block;
+  box-shadow:0 12px 28px rgba(27,95,217,.22);
+  animation:spIcon 1s cubic-bezier(.2,.9,.3,1.15) both}
+.sp-title{font-size:22px;font-weight:800;color:var(--blue-deep);letter-spacing:3px;
+  animation:spUp .55s .5s ease both}
+@keyframes spIcon{
+  0%{transform:translateY(-34px) scale(.55);opacity:0}
+  60%{opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sp-icon,.sp-title{animation:none}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <img class="sp-icon" alt="" src="data:image/png;base64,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">
+  <div class="sp-title">任务</div>
+</div>
+<div class="phone">
+
+  <div class="top" id="topBar">
+    <div class="lv-ring">
+      <div class="lv-circle"><span class="lb">Lv</span><span class="num" id="lvBig">1</span></div>
+    </div>
+    <div class="exp-bar"><div class="exp-fill" id="expFill" style="width:0%"></div></div>
+    <div class="exp-text" id="expText">本级经验 0 / 375</div>
+  </div>
+
+  <!-- 任务侧 -->
+  <div class="page on" id="page-task">
+    <div class="shop-h">
+      <div class="sec-title">任务</div>
+      <div class="hud">
+        <span class="mini">Lv<span class="mini-ring" id="lv">1</span></span>
+        <span class="mini"><span class="mini-coin">金</span><b id="goldTask">0</b></span>
+        <button class="bag-btn" id="hisBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        历史<span class="dot" id="hisDot">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="taskList"></div>
+  </div>
+
+  <!-- 商店侧 -->
+  <div class="page" id="page-shop">
+    <div class="shop-h">
+      <div class="sec-title">商店</div>
+      <div class="hud">
+        <span class="mini"><span class="mini-coin">金</span><b id="goldShop">0</b></span>
+        <button class="bag-btn" id="bagBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l1.5 10.5a2 2 0 0 1-2 2.5h-9a2 2 0 0 1-2-2.5L6 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M9.5 14h5"/></svg>
+        背包
+        </button>
+      </div>
+    </div>
+
+    <div class="sec-title">人民币兑换</div>
+    <div class="card">
+      <div class="exch">
+        <input id="exGold" type="number" min="100" step="100" value="100">
+        <button class="btn gold" id="exBtn">兑换</button>
+      </div>
+      <div class="hint" id="exPreview">将记账支出 ¥0.90</div>
+    </div>
+
+    <div class="sec-title">徽章进度</div>
+    <div class="card" id="badgeList"></div>
+
+    <div class="sec-title">兑换历史</div>
+    <div class="card">
+      <div class="sum-row">
+        <div class="sum"><span>累计支出</span><b id="exSumRmb">¥0.00</b></div>
+        <div class="sum"><span>兑换笔数</span><b id="exSumCnt">0</b></div>
+        <div class="sum"><span>累计金币</span><b id="exSumGold">0</b></div>
+      </div>
+      <div id="exLogs" class="log-list"></div>
+    </div>
+  </div>
+
+  <!-- 管理侧 -->
+  <div class="page" id="page-admin">
+    <div class="acc" data-acc="pomo">
+      <button class="acc-h" type="button">
+        <span class="acc-ico">⏱</span>
+        <span class="acc-t">专注<em id="accPomo"></em></span>
+        <span class="acc-arrow"></span>
+      </button>
+      <div class="acc-b">
+        <div class="card pomo">
+          <div class="pomo-time" id="pomoTime">25:00</div>
+          <div class="pomo-sub" id="pomoSub">完成一次 +20 金币 +10 经验</div>
+          <div class="acts">
+            <button class="btn primary" id="pomoStart">开始专注</button>
+            <button class="btn ghost" id="pomoReset">重置</button>
+          </div>
+          <div class="hint" id="pomoCount">今日已完成 0 次</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc" data-acc="task">
+      <button class="acc-h" type="button">
+        <span class="acc-ico">✎</span>
+        <span class="acc-t">创建任务</span>
+        <span class="acc-arrow"></span>
+      </button>
+      <div class="acc-b">
+        <div class="card">
+          <div class="field"><label>任务类型</label>
+            <div class="seg" id="tKind">
+              <button class="chip on" data-v="once">一次性</button>
+              <button class="chip" data-v="cycle">周期性</button>
+              <button class="chip" data-v="badge">徽章</button>
+            </div>
+          </div>
+          <div id="tbBox" style="display:none">
+            <div class="field"><label>徽章名称</label><input id="bName"></div>
+            <div class="field"><label>目标次数</label><input id="bTarget" type="number" min="1" value="12"></div>
+            <div class="field"><label>满进度奖励物品</label><input id="bItem"></div>
+          </div>
+          <div class="field"><label>名称</label><input id="tName"></div>
+          <div class="field"><label>方法</label><input id="tMethod"></div>
+          <div id="tcBox" style="display:none">
+            <div class="field"><label>周期</label>
+              <div class="seg" id="tcType">
+                <button class="chip on" data-v="daily">每天</button>
+                <button class="chip" data-v="weekly">每周</button>
+                <button class="chip" data-v="monthly">每月</button>
+                <button class="chip" data-v="interval">每 N 天</button>
+              </div>
+            </div>
+            <div class="field" id="tcDaysBox" style="display:none"><label>星期（可多选）</label>
+              <div class="seg wrap" id="tcDays">
+                <button class="chip" data-d="1">一</button>
+                <button class="chip" data-d="2">二</button>
+                <button class="chip" data-d="3">三</button>
+                <button class="chip" data-d="4">四</button>
+                <button class="chip" data-d="5">五</button>
+                <button class="chip" data-d="6">六</button>
+                <button class="chip" data-d="7">日</button>
+              </div>
+            </div>
+            <div class="field" id="tcDayBox" style="display:none"><label>每月几号</label>
+              <input id="tcDay" type="number" min="1" max="31" value="1"></div>
+            <div class="field" id="tcNBox" style="display:none"><label>间隔天数 N</label>
+              <input id="tcN" type="number" min="1" value="2"></div>
+          </div>
+          <div class="field" id="tDueField"><label id="tDueLabel">截止日期</label><input id="tDue" type="date"></div>
+          <div class="field"><label>激励档位</label>
+            <div class="seg" id="tTier">
+              <button class="chip" data-v="1">小</button>
+              <button class="chip on" data-v="2">中</button>
+              <button class="chip" data-v="3">大</button>
+            </div>
+            <div class="tier-hint" id="tTierHint"></div>
+          </div>
+          <button class="btn primary" id="tAdd" style="width:100%">创建任务</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc" data-acc="cyc">
+      <button class="acc-h" type="button">
+        <span class="acc-ico">↻</span>
+        <span class="acc-t">周期任务</span>
+        <span class="acc-arrow"></span>
+      </button>
+      <div class="acc-b">
+        <div class="card">
+          <div id="cyList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc" data-acc="bdg">
+      <button class="acc-h" type="button">
+        <span class="acc-ico">🏅</span>
+        <span class="acc-t">徽章</span>
+        <span class="acc-arrow"></span>
+      </button>
+      <div class="acc-b">
+        <div class="card">
+          <div id="bdList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc" data-acc="set">
+      <button class="acc-h" type="button">
+        <span class="acc-ico">⚙</span>
+        <span class="acc-t">设置</span>
+        <span class="acc-arrow"></span>
+      </button>
+      <div class="acc-b">
+        <div class="card">
+          <div class="field"><label>每日获取金币上限</label>
+            <input id="setCap" type="number" min="0" step="50">
+          </div>
+          <div class="tier-hint" id="setCapHint"></div>
+          <button class="btn primary" id="setCapBtn" style="width:100%;margin-top:10px">保存上限</button>
+        </div>
+        <div class="card">
+          <div class="field"><label>小档 · 金币 / 经验</label>
+            <div class="tier-pair">
+              <input id="setT1g" type="number" min="0" step="10">
+              <input id="setT1e" type="number" min="0" step="50">
+            </div>
+          </div>
+          <div class="field"><label>中档 · 金币 / 经验</label>
+            <div class="tier-pair">
+              <input id="setT2g" type="number" min="0" step="10">
+              <input id="setT2e" type="number" min="0" step="50">
+            </div>
+          </div>
+          <div class="field"><label>大档 · 金币 / 经验</label>
+            <div class="tier-pair">
+              <input id="setT3g" type="number" min="0" step="10">
+              <input id="setT3e" type="number" min="0" step="50">
+            </div>
+          </div>
+          <div class="tier-hint" id="setTierHint"></div>
+          <div class="acts">
+            <button class="btn primary" id="setTierBtn" style="flex:1">保存档位</button>
+            <button class="btn ghost" id="setTierReset">恢复默认</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="acts" style="margin-top:0">
+            <button class="btn ghost" id="expBtn">导出备份</button>
+            <button class="btn ghost" id="impBtn">导入备份</button>
+          </div>
+          <input type="file" id="impFile" accept=".json" style="display:none">
+          <div class="acts"><button class="btn ghost" id="resetBtn">清空全部数据</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-page="task">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10l2.5 2.5L16 7"/><path d="M8 16h8"/></svg>
+    任务
+  </button>
+  <button class="tab" data-page="shop">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5L4 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>
+    商店
+  </button>
+  <button class="tab" data-page="admin">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>
+    管理
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask">
+  <div class="dlg">
+    <h3 id="dlgTitle">确认</h3>
+    <p id="dlgText"></p>
+    <div class="acts">
+      <button class="btn ghost" id="dlgNo">取消</button>
+      <button class="btn primary" id="dlgYes">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="bag-mask" id="bagMask">
+  <div class="bag-dlg">
+    <div class="bag-h">
+      <div class="t">背包</div>
+      <button class="bag-x" id="bagX">✕</button>
+    </div>
+    <div class="bag-grid" id="bagGrid"></div>
+    <div class="bag-detail" id="bagDetail"></div>
+  </div>
+</div>
+
+<div class="bag-mask" id="hisMask">
+  <div class="bag-dlg">
+    <div class="bag-h">
+      <div class="t">周期任务历史</div>
+      <button class="bag-x" id="hisX">✕</button>
+    </div>
+    <div class="his-list" id="hisList"></div>
+  </div>
+</div>
+
+<div class="bag-mask" id="expMask">
+  <div class="bag-dlg">
+    <div class="bag-h">
+      <div class="t">备份内容</div>
+      <button class="bag-x" id="expX">✕</button>
+    </div>
+    <div class="hint" style="margin:0 0 8px">浏览器没拦住下载，备份内容在下面。<b id="expName"></b>　点「复制」后粘贴到备忘录保存即可。</div>
+    <textarea id="expArea" readonly style="width:100%;height:210px;border:1.5px solid var(--blue-light);
+      border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.45;background:#fff;color:var(--ink);
+      font-family:ui-monospace,Menlo,Consolas,monospace;resize:none"></textarea>
+    <div class="acts" style="justify-content:flex-end">
+      <button class="btn primary" id="expCopy">复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="bag-mask" id="cyMask">
+  <div class="bag-dlg">
+    <div class="bag-h">
+      <div class="t">编辑周期任务</div>
+      <button class="bag-x" id="cyX">✕</button>
+    </div>
+    <div class="field"><label>名称</label><input id="cyEName"></div>
+    <div class="field"><label>方法</label><input id="cyEMethod"></div>
+    <div class="field"><label>周期</label>
+      <div class="seg" id="cyEType">
+        <button class="chip" data-v="daily">每天</button>
+        <button class="chip" data-v="weekly">每周</button>
+        <button class="chip" data-v="monthly">每月</button>
+        <button class="chip" data-v="interval">每 N 天</button>
+      </div>
+    </div>
+    <div class="field" id="cyEDaysBox" style="display:none"><label>星期（可多选）</label>
+      <div class="seg wrap" id="cyEDays">
+        <button class="chip" data-d="1">一</button>
+        <button class="chip" data-d="2">二</button>
+        <button class="chip" data-d="3">三</button>
+        <button class="chip" data-d="4">四</button>
+        <button class="chip" data-d="5">五</button>
+        <button class="chip" data-d="6">六</button>
+        <button class="chip" data-d="7">日</button>
+      </div>
+    </div>
+    <div class="field" id="cyEDayBox" style="display:none"><label>每月几号</label>
+      <input id="cyEDay" type="number" min="1" max="31" value="1"></div>
+    <div class="field" id="cyENBox" style="display:none"><label>间隔天数 N</label>
+      <input id="cyEN" type="number" min="1" value="2"></div>
+    <div class="field"><label>本期截止日期</label><input id="cyEDue" type="date"></div>
+    <div class="field"><label>激励档位</label>
+      <div class="seg" id="cyETier">
+        <button class="chip" data-v="1">小</button>
+        <button class="chip" data-v="2">中</button>
+        <button class="chip" data-v="3">大</button>
+      </div>
+      <div class="tier-hint" id="cyETierHint"></div>
+    </div>
+    <div class="field"><label>关联徽章（可选）</label>
+      <select id="cyEBadge"></select>
+    </div>
+    <div class="acts" style="justify-content:flex-end">
+      <button class="btn ghost" id="cyECancel">取消</button>
+      <button class="btn primary" id="cyESave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="bag-mask" id="bdMask">
+  <div class="bag-dlg">
+    <div class="bag-h">
+      <div class="t">编辑徽章</div>
+      <button class="bag-x" id="bdX">✕</button>
+    </div>
+    <div class="field"><label>徽章名称</label><input id="bdEName"></div>
+    <div class="field"><label>目标次数</label><input id="bdETarget" type="number" min="1" value="12"></div>
+    <div class="field"><label>当前进度</label><input id="bdECur" type="number" min="0" value="0"></div>
+    <div class="field"><label>满进度奖励物品</label><input id="bdEItem"></div>
+    <div class="field"><label>关联任务（可选）</label>
+      <select id="bdETask"></select>
+    </div>
+    <div class="acts" style="justify-content:flex-end">
+      <button class="btn ghost" id="bdECancel">取消</button>
+      <button class="btn primary" id="bdESave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var KEY = 'zilv_app_v1';
+var DEFAULT_TIERS = {1:{name:'小',gold:100,exp:200}, 2:{name:'中',gold:250,exp:1000}, 3:{name:'大',gold:500,exp:2250}};
+var TIERS = {1:{name:'小',gold:100,exp:200}, 2:{name:'中',gold:250,exp:1000}, 3:{name:'大',gold:500,exp:2250}};
+var SPECIAL_EXP = 250;      // 特殊任务（关联徽章）额外经验
+var RATE = 100, RATE_RMB = 1;      // 100 金币 = 1 元
+var DEFAULT_DAILY_CAP = 2000;   // 每日获取金币上限默认值（可在「设置」里改）
+var POMO_MIN = 25, POMO_GOLD = 20, POMO_EXP = 100;
+var LV_UP_GOLD = 100;
+var MAX_LV = 60;
+
+/* 原神冒险等阶成长曲线：AR[i] = 从 i 级升到 i+1 级所需经验（i 从 1 开始） */
+var AR = [0,
+  375,500,625,725,850,950,1075,1200,1300,1425,
+  1525,1650,1775,1875,2000,2375,2500,2625,2775,2825,
+  3425,3725,4000,4300,4575,4875,5150,5450,5725,6025,
+  6300,6600,6900,7175,7475,7750,8050,8325,8625,10550,
+  11525,12475,13450,14400,15350,16325,17275,18250,19200,26400,
+  28800,31200,33600,36000,232350,258950,285750,312825,340125];
+
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pad(n){return n<10?'0'+n:''+n}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function daysLeft(due){
+  var a=new Date(due+'T00:00:00'), b=new Date(todayStr()+'T00:00:00');
+  return Math.round((a-b)/86400000);
+}
+function fmtDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+
+/* 周期任务：算下一次截止日 */
+function nextDue(rp, from){
+  var d=new Date(from+'T00:00:00');
+  var t0=new Date(todayStr()+'T00:00:00');
+  if(d<t0) d=new Date(t0.getTime()-86400000);   // 已经过期的，从今天开始排
+  if(rp.type==='daily'){ d.setDate(d.getDate()+1); }
+  else if(rp.type==='interval'){ d.setDate(d.getDate()+Math.max(1,rp.n||1)); }
+  else if(rp.type==='weekly'){
+    var days=(rp.days&&rp.days.length)?rp.days:[1];
+    do{ d.setDate(d.getDate()+1); }while(days.indexOf(d.getDay()===0?7:d.getDay())<0);
+  }
+  else if(rp.type==='monthly'){
+    var day=Math.min(31,Math.max(1,rp.day||1));
+    var y=d.getFullYear(), m=d.getMonth();
+    var last=new Date(y,m+1,0).getDate();
+    var cand=new Date(y,m,Math.min(day,last));
+    if(cand<=d){
+      m++; if(m>11){m=0;y++;}
+      last=new Date(y,m+1,0).getDate();
+      cand=new Date(y,m,Math.min(day,last));
+    }
+    d=cand;
+  }
+  return fmtDate(d);
+}
+function repeatLabel(rp){
+  if(!rp) return '';
+  if(rp.type==='daily') return '每天';
+  if(rp.type==='interval') return '每 '+(rp.n||1)+' 天';
+  if(rp.type==='monthly') return '每月 '+(rp.day||1)+' 号';
+  if(rp.type==='weekly'){
+    var nm={1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'日'};
+    return '每周 '+rp.days.slice().sort(function(a,b){return a-b}).map(function(x){return nm[x]}).join('、');
+  }
+  return '';
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* 任务类型：由创建入口决定 —— 普通任务入口（一次性 / 周期性）、徽章入口（长期） */
+var TYPES={
+  once:{name:'一次性任务',icon:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'},
+  cycle:{name:'周期性任务',icon:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'},
+  long:{name:'长期任务',icon:'<path d="M18.2 8c5.1 0 5.1 8 0 8-5.1 0-7.1-8-12.7-8-4.6 0-4.6 8 0 8 5.6 0 7.6-8 12.7-8z"/>'}
+};
+function typeOf(t){ return t.type || (t.repeat?'cycle':'once') }
+function isLong(t){ return typeOf(t)==='long' || !t.due }
+
+/* 唯一 id：同一毫秒内批量生成（自动刷新）也不会撞车 */
+var UID_SEQ=0;
+function uid(p){ return p+Date.now()+'_'+(UID_SEQ++); }
+
+function expNeed(lv){ return lv>=MAX_LV ? 0 : AR[lv] }
+
+function seed(){
+  return {
+    gold:0, exp:0, level:1, spent:0,
+    tasks:[
+      {id:'t1',name:'背单词 50 个',method:'APP 打卡，错的抄一遍',due:addDays(3),tier:2,state:'todo',type:'once'},
+      {id:'t2',name:'晨跑 3 公里',method:'操场 4 圈',due:'',tier:1,state:'todo',type:'long'},
+      {id:'t3',name:'高数习题 20 道',method:'限时 45 分钟',due:addDays(20),tier:3,state:'todo',type:'once'},
+      {id:'t4',name:'练琴 30 分钟',method:'爬格子',due:addDays(1),tier:1,state:'todo',type:'cycle',repeat:{type:'daily'},period:1}
+    ],
+    badges:[{id:'b1',name:'跑步徽章',target:12,cur:7,task:'t2',item:'一杯奶茶',claimed:false,owned:0}],
+    items:{}, logs:[], history:[], pomoCount:{}, pomoDate:todayStr(),
+    dailyDate:todayStr(), dailyGold:0, dailyCap:DEFAULT_DAILY_CAP,
+    tiers:{1:{gold:100,exp:200}, 2:{gold:250,exp:1000}, 3:{gold:500,exp:2250}},
+    pomoEnd:0, pomoLeft:0
+  };
+}
+
+function normalize(d){
+  if(!Array.isArray(d.badges)) d.badges=[];
+  d.badges.forEach(function(b){
+    if(typeof b.owned!=='number') b.owned=0;
+    if(typeof b.item!=='string') b.item='';
+    if(typeof b.task!=='string') b.task='';
+    delete b.gold; delete b.exp;
+  });
+  if(!Array.isArray(d.tasks)) d.tasks=[];
+  d.tasks.forEach(function(t){
+    if(t.repeat&&typeof t.repeat!=='object') t.repeat=null;
+    delete t.badge;
+    if(!t.type){
+      if(t.repeat) t.type='cycle';
+      else if(d.badges.some(function(b){return b.task===t.id})) t.type='long';
+      else t.type='once';
+    }
+    if(t.type==='long'){ t.repeat=null; t.due=''; }
+    if(typeof t.count!=='number') t.count=0;
+  });
+  if(!Array.isArray(d.logs)) d.logs=[];
+  if(!Array.isArray(d.history)) d.history=[];
+  if(!d.items||typeof d.items!=='object') d.items={};
+  if(typeof d.spent!=='number') d.spent=0;
+  if(!d.pomoCount) d.pomoCount={};
+  if(typeof d.dailyGold!=='number') d.dailyGold=0;
+  if(typeof d.dailyDate!=='string') d.dailyDate=todayStr();
+  if(typeof d.dailyCap!=='number'||!isFinite(d.dailyCap)||d.dailyCap<0) d.dailyCap=DEFAULT_DAILY_CAP;
+  /* 三档任务奖励：缺哪档补哪档，数值非法回落到默认 */
+  if(!d.tiers||typeof d.tiers!=='object') d.tiers={};
+  [1,2,3].forEach(function(k){
+    var src=d.tiers[k]||{}, df=DEFAULT_TIERS[k];
+    var g=Number(src.gold), e=Number(src.exp);
+    d.tiers[k]={
+      gold:(isFinite(g)&&g>=0)?Math.floor(g):df.gold,
+      exp:(isFinite(e)&&e>=0)?Math.floor(e):df.exp
+    };
+  });
+  if(typeof d.pomoEnd!=='number') d.pomoEnd=0;
+  if(typeof d.pomoLeft!=='number') d.pomoLeft=0;
+  return d;
+}
+
+var S = load();
+/* 把存档里的三档奖励写回 TIERS（各处都是读 TIERS，改这里就全局生效） */
+function applyTiers(){
+  if(!S||!S.tiers) return;
+  [1,2,3].forEach(function(k){
+    var t=S.tiers[k]; if(!t) return;
+    TIERS[k].gold=t.gold; TIERS[k].exp=t.exp;
+  });
+}
+applyTiers();
+function load(){
+  try{var raw=localStorage.getItem(KEY); if(raw) return normalize(JSON.parse(raw));}catch(e){}
+  var s=seed(); localStorage.setItem(KEY,JSON.stringify(s)); return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('存储失败')}}
+
+var filter='all';
+function setFilter(f){filter=f;render()}
+
+function toast(msg){
+  var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show')},1800);
+}
+var dlgCb=null;
+function confirm2(title,text,cb){
+  document.getElementById('dlgTitle').textContent=title;
+  document.getElementById('dlgText').textContent=text;
+  dlgCb=cb; document.getElementById('mask').classList.add('show');
+}
+document.getElementById('dlgNo').onclick=function(){document.getElementById('mask').classList.remove('show');dlgCb=null};
+document.getElementById('dlgYes').onclick=function(){
+  document.getElementById('mask').classList.remove('show');
+  if(dlgCb){var f=dlgCb;dlgCb=null;f()}
+};
+
+/* 每日金币上限：任务领奖、番茄钟、升级奖励都走 addGold */
+function rollDaily(){
+  var d=todayStr();
+  if(S.dailyDate!==d){ S.dailyDate=d; S.dailyGold=0; }
+}
+function goldToday(){ rollDaily(); return S.dailyGold }
+/* 每日上限可在「设置」里改，存在 S.dailyCap */
+function dailyCap(){
+  var c=S&&S.dailyCap;
+  return (typeof c==='number'&&isFinite(c)&&c>=0)?Math.floor(c):DEFAULT_DAILY_CAP;
+}
+function goldLeft(){ return Math.max(0,dailyCap()-goldToday()) }
+/* 实际发多少就返回多少，被上限截断时返回更小的数 */
+function addGold(n){
+  rollDaily();
+  var g=Math.min(Math.max(0,Math.floor(n)), goldLeft());
+  S.dailyGold+=g; S.gold+=g;
+  return g;
+}
+
+var lvGoldGain=0;
+function gainExp(n){
+  if(S.level>=MAX_LV) return 0;
+  S.exp+=n; var ups=0; lvGoldGain=0;
+  while(S.level<MAX_LV && S.exp>=expNeed(S.level)){
+    S.exp-=expNeed(S.level); S.level++; lvGoldGain+=addGold(LV_UP_GOLD); ups++;
+  }
+  if(S.level>=MAX_LV) S.exp=0;
+  return ups;
+}
+
+function bucket(t){
+  if(isLong(t)) return 'long';
+  var d=daysLeft(t.due);
+  if(d<=7) return 'week';
+  if(d<=30) return 'month';
+  return 'long';
+}
+
+function renderTop(){
+  document.getElementById('lv').textContent=S.level;
+  document.getElementById('lvBig').textContent=S.level;
+  document.getElementById('goldTask').textContent=S.gold;
+  document.getElementById('goldShop').textContent=S.gold;
+  var max=S.level>=MAX_LV, need=expNeed(S.level);
+  document.getElementById('expFill').style.width=max?'100%':Math.min(100,S.exp/need*100)+'%';
+  document.getElementById('expText').innerHTML=max
+    ? '已满级 Lv.'+MAX_LV
+    : '本级经验 <b>'+S.exp+'</b> / '+need;
+}
+
+function renderFilters(){
+  var defs=[['all','所有'],['week','一周内'],['month','一月内'],['long','长期']];
+  var counts={all:S.tasks.length,week:0,month:0,long:0};
+  S.tasks.forEach(function(t){counts[bucket(t)]++});
+  var html='';
+  defs.forEach(function(d){
+    html+='<button class="chip'+(filter===d[0]?' on':'')+'" data-f="'+d[0]+'">'+d[1]+' '+counts[d[0]]+'</button>';
+  });
+  document.getElementById('filters').innerHTML=html;
+}
+
+function dueText(t){
+  if(isLong(t)) return {txt:'长期任务 · 无截止日期',cls:''};
+  var d=daysLeft(t.due);
+  if(d<0) return {txt:'已逾期 '+(-d)+' 天',cls:'over'};
+  if(d===0) return {txt:'今天截止',cls:'soon'};
+  if(d<=3) return {txt:'剩 '+d+' 天',cls:'soon'};
+  return {txt:'剩 '+d+' 天',cls:''};
+}
+
+function renderTasks(){
+  var list=S.tasks.filter(function(t){return filter==='all'||bucket(t)===filter});
+  /* 有截止日期的按截止时间排前面，长期任务排最后 */
+  list.sort(function(a,b){
+    var la=isLong(a), lb=isLong(b);
+    if(la!==lb) return la?1:-1;
+    return a.due<b.due?-1:1;
+  });
+  var box=document.getElementById('taskList');
+  if(!list.length){box.innerHTML='<div class="empty">这里还没有任务</div>';return}
+  var html='';
+  list.forEach(function(t){
+    var tier=TIERS[t.tier], du=dueText(t), b=S.badges.filter(function(x){return x.task===t.id})[0];
+    var ty=typeOf(t), T=TYPES[ty];
+    var exp=tier.exp+(b?SPECIAL_EXP:0);
+    var cls='card task'+(t.state==='claimed'?' done':'')+(t.state==='fail'?' fail':'');
+    html+='<div class="'+cls+'">';
+    html+='<div class="task-h"><div class="task-name">'+esc(t.name)+'</div>';
+    html+='<span class="ticon '+ty+'" title="'+T.name+'"><svg viewBox="0 0 24 24">'+T.icon+'</svg></span>';
+    html+='</div>';
+    html+='<div class="task-meta"><span class="due '+du.cls+'">'+du.txt+'</span>';
+    if(!isLong(t)) html+='（'+t.due+'）';
+    if(t.method) html+=' · '+esc(t.method);
+    if(t.repeat) html+=' · '+repeatLabel(t.repeat)+' · 第 '+(t.period||1)+' 期';
+    if(isLong(t)&&t.count) html+=' · 已完成 '+t.count+' 次';
+    html+='</div>';
+    html+='<div class="rewards">';
+    html+='<span class="rw">金币 <b>+'+tier.gold+'</b></span>';
+    html+='<span class="rw">经验 <b>+'+exp+'</b>'+(b?'<i> 含特殊 +'+SPECIAL_EXP+'</i>':'')+'</span>';
+    if(b) html+='<span class="rw badge">'+esc(b.name)+' <b>+1</b>（'+Math.min(b.cur,b.target)+'/'+b.target+'）</span>';
+    html+='</div>';
+    html+='<div class="acts">';
+    if(t.state==='todo'){
+      html+='<button class="btn primary" data-act="deliver" data-id="'+t.id+'">交付</button>';
+      html+='<button class="btn ghost" data-act="fail" data-id="'+t.id+'">未完成</button>';
+    }else if(t.state==='delivered'){
+      html+='<button class="btn" data-act="noop" data-id="'+t.id+'">已交付</button>';
+      html+='<button class="btn icon undo" data-act="undo" data-id="'+t.id+'" title="撤回">↺</button>';
+      html+='<button class="btn gold" data-act="claim" data-id="'+t.id+'">领取奖励</button>';
+    }else if(t.state==='claimed'){
+      html+='<span class="state-done">已领取奖励</span>';
+    }else{
+      html+='<span class="state-fail">未完成 · 不发奖励</span>';
+    }
+    html+='<button class="btn icon ghost" data-act="del" data-id="'+t.id+'" title="删除" style="margin-left:auto">✕</button>';
+    html+='</div></div>';
+  });
+  box.innerHTML=html;
+}
+
+var bagSel='gold';
+function bagItems(){
+  var items=[{key:'gold',name:'金币',qty:S.gold,cls:'coin',sym:'金',
+    desc:'今日已获得 '+goldToday()+' / '+dailyCap()}];
+  S.badges.forEach(function(b){
+    var n=Math.max(0,b.cur||0);
+    items.push({key:b.id,name:b.name,qty:n,cls:'medal',
+      sym:b.name.slice(0,1),
+      desc:'已获得 '+n+' 个',
+      prog:b.cur+' / '+b.target});
+  });
+  Object.keys(S.items||{}).forEach(function(k){
+    if(!S.items[k]) return;
+    items.push({key:'item:'+k,name:k,qty:S.items[k],cls:'gift',sym:k.slice(0,1),
+      desc:''});
+  });
+  return items;
+}
+function renderBag(){
+  var items=bagItems();
+  if(!items.filter(function(i){return i.key===bagSel}).length) bagSel='gold';
+  document.getElementById('bagGrid').innerHTML=items.map(function(it){
+    var locked=it.cls==='locked';
+    return '<div class="item'+(it.key===bagSel?' sel':'')+(locked?' locked':'')+'" data-ikey="'+it.key+'">'+
+      '<div class="item-ic '+it.cls+'">'+esc(it.sym)+'</div>'+
+      '<div class="item-nm">'+esc(it.name)+'</div>'+
+      '<div class="item-qt">× '+it.qty+'</div></div>';
+  }).join('');
+  var cur=items.filter(function(i){return i.key===bagSel})[0];
+  document.getElementById('bagDetail').innerHTML=
+    '<div class="dt">'+esc(cur.name)+'　× '+cur.qty+'</div>'+
+    '<div class="dd">'+esc(cur.desc)+(cur.prog?'　进度 '+cur.prog:'')+'</div>';
+}
+document.getElementById('bagBtn').onclick=function(){
+  renderBag(); document.getElementById('bagMask').classList.add('show');
+};
+document.getElementById('bagX').onclick=function(){
+  document.getElementById('bagMask').classList.remove('show');
+};
+document.getElementById('bagMask').onclick=function(e){
+  if(e.target===this) this.classList.remove('show');
+};
+document.getElementById('bagGrid').onclick=function(e){
+  var el=e.target.closest('[data-ikey]'); if(!el) return;
+  bagSel=el.getAttribute('data-ikey'); renderBag();
+};
+
+/* 周期任务历史 */
+var HIS_MAP={done:['已完成','ok'],fail:['未完成','bad'],auto:['到期自动结束','auto'],
+  forfeit:['到期未领奖 · 奖励作废','bad'],skip:['手动换期','auto']};
+function renderHis(){
+  var h=S.history||[];
+  document.getElementById('hisDot').textContent=h.length;
+  var box=document.getElementById('hisList');
+  if(!h.length){
+    box.innerHTML='<div class="bag-empty">还没有历史记录</div>';
+    return;
+  }
+  box.innerHTML=h.slice().reverse().map(function(x){
+    var m=HIS_MAP[x.result]||[x.result,''];
+    return '<div class="his-row"><div class="his-l">'+
+      '<div class="his-n">'+esc(x.name)+'<span class="tag cyc">第 '+(x.period||1)+' 期</span></div>'+
+      '<div class="his-m">'+(x.label?esc(x.label)+' · ':'')+'原截止 '+esc(x.due)+' · 记录于 '+esc(x.at)+'</div></div>'+
+      '<span class="his-r '+m[1]+'">'+m[0]+'</span></div>';
+  }).join('');
+}
+document.getElementById('hisBtn').onclick=function(){
+  renderHis(); document.getElementById('hisMask').classList.add('show');
+};
+document.getElementById('hisX').onclick=function(){
+  document.getElementById('hisMask').classList.remove('show');
+};
+document.getElementById('hisMask').onclick=function(e){
+  if(e.target===this) this.classList.remove('show');
+};
+
+function renderShop(){
+  document.getElementById('exPreview').textContent=
+    '将记账支出 ¥'+((Number(document.getElementById('exGold').value)||0)/RATE*RATE_RMB).toFixed(2)+
+    '　·　今日已获得 '+goldToday()+' / '+dailyCap()+' 金币';
+  var lg=document.getElementById('exLogs');
+  var sumGold=S.logs.reduce(function(a,l){return a+(Number(l.gold)||0)},0);
+  document.getElementById('exSumRmb').textContent='¥'+(Number(S.spent)||0).toFixed(2);
+  document.getElementById('exSumCnt').textContent=S.logs.length+' 笔';
+  document.getElementById('exSumGold').textContent=sumGold;
+  if(!S.logs.length){lg.innerHTML='<div class="empty" style="padding:16px 10px">还没有兑换记录</div>'}
+  else{
+    lg.innerHTML=S.logs.slice().reverse().map(function(l){
+      return '<div class="log"><span>'+esc(l.at||'')+'</span>'+
+        '<span>'+(Number(l.gold)||0)+' 金币 → <b>¥'+(Number(l.rmb)||0).toFixed(2)+'</b></span></div>'
+    }).join('');
+  }
+  var bl=document.getElementById('badgeList');
+  if(!S.badges.length){bl.innerHTML='<div class="empty">还没有徽章</div>';return}
+  bl.innerHTML=S.badges.map(function(b){
+    var full=b.cur>=b.target, pct=Math.min(100,b.cur/b.target*100);
+    var lt=S.tasks.filter(function(x){return x.id===b.task})[0];
+    var h='<div class="badge-row"><div class="badge-h">';
+    h+='<div class="badge-ico">'+esc(b.name.slice(0,1))+'</div>';
+    h+='<div class="badge-name">'+esc(b.name)+'</div>';
+    h+='<div class="badge-num"><b>'+b.cur+'</b> / '+b.target+'</div></div>';
+    h+='<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>';
+    h+='<div class="badge-foot"><div class="hint">';
+    if(full) h+='进度已满，可以兑换奖励';
+    else h+='还差 '+(b.target-b.cur)+' 次';
+    if(b.item) h+=' · 奖励物品「'+esc(b.item)+'」';
+    if(lt) h+=' · 徽章任务「'+esc(lt.name)+'」';
+    h+='</div>';
+    if(full) h+='<button class="btn gold" data-bact="claim" data-id="'+b.id+'">兑换奖励</button>';
+    h+='<button class="btn icon ghost" data-bact="del" data-id="'+b.id+'" title="删除">✕</button>';
+    h+='</div></div>';
+    return h;
+  }).join('');
+}
+
+function renderAdmin(){
+  var t=TIERS[TF.tier()];
+  document.getElementById('tTierHint').textContent=
+    '金币 +'+t.gold+' · 经验 +'+(TF.isBdg()?t.exp+SPECIAL_EXP:t.exp);
+  if(S.pomoDate!==todayStr()){S.pomoDate=todayStr();S.pomoCount={};save()}
+  var c=S.pomoCount[todayStr()]||0;
+  document.getElementById('pomoCount').textContent='今日已完成 '+c+' 次';
+  document.getElementById('pomoSub').textContent='完成一次 +'+POMO_GOLD+' 金币 +'+POMO_EXP+' 经验';
+  renderSettings();
+}
+
+/* ============ 设置 ============ */
+function renderSettings(){
+  var inp=document.getElementById('setCap'); if(!inp) return;
+  if(document.activeElement!==inp) inp.value=dailyCap();
+  var left=goldLeft();
+  document.getElementById('setCapHint').textContent=
+    '今日已获得 '+goldToday()+' / '+dailyCap()+' 金币 · 还能获得 '+left;
+  [1,2,3].forEach(function(k){
+    var g=document.getElementById('setT'+k+'g'), e=document.getElementById('setT'+k+'e');
+    if(!g||!e) return;
+    if(document.activeElement!==g) g.value=TIERS[k].gold;
+    if(document.activeElement!==e) e.value=TIERS[k].exp;
+  });
+  var th=document.getElementById('setTierHint');
+  if(th) th.textContent='徽章关联任务额外 +'+SPECIAL_EXP+' 经验 · 改完点「保存档位」生效';
+}
+
+/* ============ 周期任务管理 ============ */
+function cycleTasks(){ return S.tasks.filter(function(t){return typeOf(t)==='cycle'}) }
+function renderCyc(){
+  var box=document.getElementById('cyList'); if(!box) return;
+  var list=cycleTasks().sort(function(a,b){return a.due<b.due?-1:1});
+  if(!list.length){
+    box.innerHTML='<div class="empty">还没有周期任务</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(t){
+    var tier=TIERS[t.tier]||TIERS[2];
+    var b=S.badges.filter(function(x){return x.task===t.id})[0];
+    var exp=tier.exp+(b?SPECIAL_EXP:0);
+    var dl=daysLeft(t.due);
+    var st=t.state==='delivered'?'<span class="mg-tag wait">已交付 · 待领奖</span>'
+          :t.state==='claimed'?'<span class="mg-tag">已领取</span>'
+          :t.state==='todo'?'<span class="mg-tag todo">未完成</span>'
+          :'<span class="mg-tag">已结束</span>';
+    var h='<div class="mg-row'+(b?' bound':'')+'"><div class="mg-h">';
+    h+='<div class="mg-n">'+esc(t.name)+'</div>'+st;
+    h+='<span class="ticon cycle" title="周期性任务"><svg viewBox="0 0 24 24">'+TYPES.cycle.icon+'</svg></span>';
+    h+='</div><div class="mg-m">';
+    h+=repeatLabel(t.repeat)+' · 第 <b>'+(t.period||1)+'</b> 期';
+    h+='<br>本期截止 <b>'+t.due+'</b>（'+(dl<0?'已逾期 '+(-dl)+' 天':dl===0?'今天到期':'还有 '+dl+' 天')+'）';
+    if(t.method) h+='<br>方法：'+esc(t.method);
+    h+='<br>金币 <b>+'+tier.gold+'</b> · 经验 <b>+'+exp+'</b>';
+    h+='<br>'+(b?'徽章：'+esc(b.name)+'（'+Math.min(b.cur,b.target)+'/'+b.target+'）':'未绑定徽章');
+    h+='</div><div class="mg-acts">';
+    h+='<button class="btn" data-cact="edit" data-id="'+t.id+'">编辑</button>';
+    h+='<button class="btn ghost" data-cact="skip" data-id="'+t.id+'">立即换期</button>';
+    h+='<button class="btn ghost" data-cact="del" data-id="'+t.id+'">删除</button>';
+    h+='</div></div>';
+    return h;
+  }).join('');
+}
+document.getElementById('cyList').onclick=function(e){
+  var btn=e.target.closest('button[data-cact]'); if(!btn) return;
+  var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-cact');
+  var t=S.tasks.filter(function(x){return x.id===id})[0]; if(!t) return;
+  if(act==='edit'){ cyOpenEdit(t); return }
+  if(act==='skip'){
+    var warn=t.state==='delivered'?'本期已经交付但还没领奖，直接换期会放弃这份奖励。'
+            :t.state==='claimed'?'本期奖励已经领过了，直接换期会提前进入下一期。'
+            :'本期会记入历史「手动换期」，不发奖励。';
+    confirm2('立即换期','结束「'+t.name+'」的第 '+(t.period||1)+' 期并生成下一期？'+warn,function(){
+      if(t.state!=='claimed') addHistory(t,'skip');
+      spawnNext(t); save(); render(); toast('已换期');
+    });
+    return;
+  }
+  if(act==='del'){
+    var b=S.badges.filter(function(x){return x.task===id})[0];
+    confirm2('删除周期任务','确定删除「'+t.name+'」吗？以后不会再生成新的一期。'+(b?'徽章「'+b.name+'」会保留，但不再有关联任务。':''),function(){
+      S.tasks=S.tasks.filter(function(x){return x.id!==id});
+      S.badges.forEach(function(x){ if(x.task===id) x.task=''; });
+      save(); render(); toast('已删除');
+    });
+  }
+};
+
+/* 编辑周期任务弹窗 */
+var cyEditId=null;
+function cyTypeSet(v){
+  document.querySelectorAll('#cyEType .chip').forEach(function(c){
+    c.classList.toggle('on',c.getAttribute('data-v')===v);
+  });
+  document.getElementById('cyEDaysBox').style.display=v==='weekly'?'block':'none';
+  document.getElementById('cyEDayBox').style.display=v==='monthly'?'block':'none';
+  document.getElementById('cyENBox').style.display=v==='interval'?'block':'none';
+}
+function cyETierVal(){ return Number(document.querySelector('#cyETier .chip.on').getAttribute('data-v')) }
+function cyEditHint(){
+  var t=TIERS[cyETierVal()];
+  var bid=document.getElementById('cyEBadge').value;
+  var b=S.badges.filter(function(x){return x.id===bid})[0];
+  document.getElementById('cyETierHint').textContent=
+    '金币 +'+t.gold+' · 经验 +'+(t.exp+(b?SPECIAL_EXP:0))+(b?'（含特殊 +'+SPECIAL_EXP+'）':'');
+}
+function cyReadRepeat(){
+  var type=document.querySelector('#cyEType .chip.on').getAttribute('data-v');
+  var rp={type:type};
+  if(type==='weekly'){
+    rp.days=Array.prototype.map.call(
+      document.querySelectorAll('#cyEDays .chip.on'),function(c){return Number(c.getAttribute('data-d'))});
+    if(!rp.days.length) return null;
+  }else if(type==='monthly'){
+    rp.day=Math.min(31,Math.max(1,Math.floor(Number(document.getElementById('cyEDay').value)||1)));
+  }else if(type==='interval'){
+    rp.n=Math.max(1,Math.floor(Number(document.getElementById('cyEN').value)||1));
+  }
+  return rp;
+}
+function cyOpenEdit(t){
+  cyEditId=t.id;
+  document.getElementById('cyEName').value=t.name||'';
+  document.getElementById('cyEMethod').value=t.method||'';
+  var rp=t.repeat||{type:'daily'};
+  cyTypeSet(rp.type);
+  document.querySelectorAll('#cyEDays .chip').forEach(function(c){
+    c.classList.toggle('on',!!(rp.days&&rp.days.indexOf(Number(c.getAttribute('data-d')))>=0));
+  });
+  document.getElementById('cyEDay').value=rp.day||1;
+  document.getElementById('cyEN').value=rp.n||2;
+  document.getElementById('cyEDue').value=t.due||'';
+  document.querySelectorAll('#cyETier .chip').forEach(function(c){
+    c.classList.toggle('on',Number(c.getAttribute('data-v'))===Number(t.tier||2));
+  });
+  var cur=S.badges.filter(function(x){return x.task===t.id})[0];
+  var opts='<option value="">不绑定徽章</option>';
+  S.badges.forEach(function(b){
+    var mine=b.task===t.id;
+    if(b.task&&!mine) return;               /* 已被别的任务占用的徽章不列 */
+    opts+='<option value="'+b.id+'"'+(mine?' selected':'')+'>'+esc(b.name)+'（'+Math.min(b.cur,b.target)+'/'+b.target+'）</option>';
+  });
+  document.getElementById('cyEBadge').innerHTML=opts;
+  if(cur) document.getElementById('cyEBadge').value=cur.id;
+  cyEditHint();
+  document.getElementById('cyMask').classList.add('show');
+}
+function cyCloseEdit(){ document.getElementById('cyMask').classList.remove('show'); cyEditId=null }
+document.getElementById('cyX').onclick=cyCloseEdit;
+document.getElementById('cyECancel').onclick=cyCloseEdit;
+document.getElementById('cyMask').onclick=function(e){ if(e.target===this) cyCloseEdit() };
+document.getElementById('cyEType').onclick=function(e){
+  var b=e.target.closest('.chip'); if(!b) return;
+  cyTypeSet(b.getAttribute('data-v'));
+};
+document.getElementById('cyEDays').onclick=function(e){
+  var b=e.target.closest('.chip'); if(!b) return;
+  b.classList.toggle('on');
+};
+document.getElementById('cyETier').onclick=function(e){
+  var b=e.target.closest('.chip'); if(!b) return;
+  document.querySelectorAll('#cyETier .chip').forEach(function(c){c.classList.remove('on')});
+  b.classList.add('on'); cyEditHint();
+};
+document.getElementById('cyEBadge').onchange=cyEditHint;
+document.getElementById('cyESave').onclick=function(){
+  var t=S.tasks.filter(function(x){return x.id===cyEditId})[0];
+  if(!t) return cyCloseEdit();
+  var name=document.getElementById('cyEName').value.trim();
+  if(!name) return toast('名称不能为空');
+  var due=document.getElementById('cyEDue').value;
+  if(!due) return toast('请选择本期截止日期');
+  var rp=cyReadRepeat();
+  if(!rp) return toast('每周至少要选一天');
+  t.name=name;
+  t.method=document.getElementById('cyEMethod').value.trim();
+  t.repeat=rp; t.type='cycle'; t.due=due;
+  t.tier=cyETierVal();
+  var bid=document.getElementById('cyEBadge').value;
+  S.badges.forEach(function(b){
+    if(b.task===t.id && b.id!==bid) b.task='';   /* 解绑旧徽章 */
+    if(b.id===bid) b.task=t.id;                  /* 绑定新徽章 */
+  });
+  save(); render(); cyCloseEdit();
+  toast('已保存，下一期起按新规则生成');
+};
+
+/* ============ 徽章管理 ============ */
+function renderBdg(){
+  var box=document.getElementById('bdList'); if(!box) return;
+  if(!S.badges.length){
+    box.innerHTML='<div class="empty">还没有徽章</div>';
+    return;
+  }
+  box.innerHTML=S.badges.map(function(b){
+    var full=b.cur>=b.target, pct=Math.min(100,b.cur/b.target*100);
+    var t=S.tasks.filter(function(x){return x.id===b.task})[0];
+    var st=full?'<span class="mg-tag wait">进度已满 · 可去商店兑换</span>'
+          :'<span class="mg-tag todo">还差 '+(b.target-b.cur)+' 次</span>';
+    var h='<div class="mg-row'+(t?' bound':'')+'"><div class="mg-h">';
+    h+='<div class="badge-ico">'+esc(b.name.slice(0,1))+'</div>';
+    h+='<div class="mg-n">'+esc(b.name)+'</div>'+st;
+    h+='</div>';
+    h+='<div class="mg-bar"><i style="width:'+pct+'%"></i></div>';
+    h+='<div class="mg-m">进度 <b>'+b.cur+'</b> / '+b.target+' · 已获得 <b>'+Math.max(0,b.cur||0)+'</b> 个';
+    if(b.item) h+='<br>满进度奖励物品：'+esc(b.item);
+    if(t) h+='<br>关联任务：'+esc(t.name)+'（'+TYPES[typeOf(t)].name+'）';
+    else h+='<br>未关联任务';
+    h+='</div><div class="mg-acts">';
+    h+='<button class="btn" data-bdact="edit" data-id="'+b.id+'">编辑</button>';
+    h+='<button class="btn ghost" data-bdact="inc" data-id="'+b.id+'">进度 +1</button>';
+    h+='<button class="btn ghost" data-bdact="dec" data-id="'+b.id+'">进度 -1</button>';
+    h+='<button class="btn ghost" data-bdact="reset" data-id="'+b.id+'">进度清零</button>';
+    h+='<button class="btn ghost" data-bdact="del" data-id="'+b.id+'">删除</button>';
+    h+='</div></div>';
+    return h;
+  }).join('');
+}
+document.getElementById('bdList').onclick=function(e){
+  var btn=e.target.closest('button[data-bdact]'); if(!btn) return;
+  var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-bdact');
+  var b=S.badges.filter(function(x){return x.id===id})[0]; if(!b) return;
+  if(act==='edit'){ bdOpenEdit(b); return }
+  if(act==='inc'){
+    if(b.cur>=b.target) return toast('进度已经满了，去商店兑换奖励吧');
+    b.cur++; save(); render();
+    toast(b.cur>=b.target?'进度已满，可以去商店兑换奖励':'进度 '+b.cur+' / '+b.target);
+    return;
+  }
+  if(act==='dec'){
+    if(b.cur<=0) return toast('进度已经是 0');
+    b.cur--; b.claimed=false; save(); render(); toast('进度 '+b.cur+' / '+b.target);
+    return;
+  }
+  if(act==='reset'){
+    confirm2('进度清零','把「'+b.name+'」的进度清零并开启新一轮？（已获得的徽章和物品不受影响）',function(){
+      b.cur=0; b.claimed=false; save(); render(); toast('已清零');
+    });
+    return;
+  }
+  if(act==='del'){
+    confirm2('删除徽章','确定删除「'+b.name+'」吗？已获得的徽章和奖励物品会保留，关联的任务会留在任务侧。',function(){
+      S.badges=S.badges.filter(function(x){return x.id!==id});
+      save(); render(); toast('已删除');
+    });
+  }
+};
+
+/* 编辑徽章弹窗 */
+var bdEditId=null;
+function bdOpenEdit(b){
+  bdEditId=b.id;
+  document.getElementById('bdEName').value=b.name||'';
+  document.getElementById('bdETarget').value=b.target||1;
+  document.getElementById('bdECur').value=b.cur||0;
+  document.getElementById('bdEItem').value=b.item||'';
+  var opts='<option value="">不关联任务</option>';
+  S.tasks.forEach(function(t){
+    var mine=t.id===b.task;
+    var taken=S.badges.some(function(x){return x.task===t.id&&!mine});
+    if(taken) return;                        /* 已被别的徽章占用的任务不列 */
+    opts+='<option value="'+t.id+'"'+(mine?' selected':'')+'>'+esc(t.name)+'（'+TYPES[typeOf(t)].name+'）</option>';
+  });
+  document.getElementById('bdETask').innerHTML=opts;
+  document.getElementById('bdETask').value=b.task||'';
+  document.getElementById('bdMask').classList.add('show');
+}
+function bdCloseEdit(){ document.getElementById('bdMask').classList.remove('show'); bdEditId=null }
+document.getElementById('bdX').onclick=bdCloseEdit;
+document.getElementById('bdECancel').onclick=bdCloseEdit;
+document.getElementById('bdMask').onclick=function(e){ if(e.target===this) bdCloseEdit() };
+document.getElementById('bdESave').onclick=function(){
+  var b=S.badges.filter(function(x){return x.id===bdEditId})[0];
+  if(!b) return bdCloseEdit();
+  var name=document.getElementById('bdEName').value.trim();
+  if(!name) return toast('徽章名称不能为空');
+  var target=Math.max(1,Math.floor(Number(document.getElementById('bdETarget').value)||1));
+  var cur=Math.max(0,Math.floor(Number(document.getElementById('bdECur').value)||0));
+  b.name=name; b.target=target; b.cur=Math.min(cur,target);
+  b.item=document.getElementById('bdEItem').value.trim();
+  if(b.cur<b.target) b.claimed=false;
+  var tid=document.getElementById('bdETask').value;
+  if(tid){
+    S.badges.forEach(function(x){ if(x.task===tid&&x.id!==b.id) x.task=''; });  /* 抢任务时解绑别的徽章 */
+  }
+  b.task=tid||'';
+  save(); render(); bdCloseEdit(); toast('已保存');
+};
+
+/* 周期任务：记录本期结果 + 自动生成下一期，本期移出列表 */
+function addHistory(t,result){
+  S.history.push({name:t.name,period:t.period||1,due:t.due,result:result,
+    at:todayStr(),label:repeatLabel(t.repeat)});
+  if(S.history.length>300) S.history=S.history.slice(-300);
+}
+function spawnNext(t,silent){
+  var nd=nextDue(t.repeat,t.due), np=(t.period||1)+1;
+  var nid=uid('t');
+  S.tasks=S.tasks.filter(function(x){return x.id!==t.id});
+  S.tasks.push({id:nid,name:t.name,method:t.method,due:nd,tier:t.tier,
+    state:'todo',type:'cycle',repeat:t.repeat,period:np});
+  S.badges.forEach(function(b){ if(b.task===t.id) b.task=nid; });
+  if(!silent) setTimeout(function(){toast('已生成第 '+np+' 期，截止 '+nd)},1900);
+}
+/* 0 点换期：截止日当晚 24:00 一过（即第二天 0 点），本期结束并生成下一期。
+   没交付的记「到期自动结束」，已交付没领奖的记「到期未领奖 · 奖励作废」。
+   打开 App、切回前台、以及 App 一直开着跨过 0 点，都会触发。 */
+function autoRoll(){
+  var n=0;
+  S.tasks.slice().forEach(function(t){
+    if(!t.repeat) return;
+    if(daysLeft(t.due)>=0) return;            /* 截止日当天还没过 24:00，不换 */
+    if(t.state==='fail') return;
+    if(t.state==='claimed'){ spawnNext(t,true); n++; return; }  /* 已领奖，历史记过了 */
+    /* 已交付但没领奖：过了 0 点照样换期，这份奖励作废 */
+    addHistory(t, t.state==='delivered'?'forfeit':'auto');
+    spawnNext(t,true); n++;
+  });
+  if(n) save();
+  return n;
+}
+
+/* 定时到下一个 0 点：跨天时自动换期（App 一直开着也会准时刷新） */
+function armMidnight(){
+  var now=new Date();
+  var next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,3);
+  setTimeout(function(){
+    var n=autoRoll();
+    if(n){ render(); toast('已过 0 点，'+n+' 个周期任务换到新一期'); }
+    armMidnight();
+  }, Math.max(1000, next.getTime()-now.getTime()));
+}
+
+/* 任务操作 */
+document.getElementById('taskList').onclick=function(e){
+  var btn=e.target.closest('button[data-act]'); if(!btn) return;
+  var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-act');
+  var t=S.tasks.filter(function(x){return x.id===id})[0]; if(!t) return;
+  if(act==='deliver'){ t.state='delivered'; toast('已交付，去领取奖励吧'); }
+  else if(act==='fail'){
+    if(isLong(t)){ t.state='todo'; toast('本次未完成，长期任务保留，可以接着做'); }
+    else{
+      t.state='fail'; toast('标记为未完成，不发奖励');
+      if(t.repeat){ addHistory(t,'fail'); spawnNext(t); }
+    }
+  }
+  else if(act==='undo'){ t.state='todo'; toast('已撤回，回到未完成'); }
+  else if(act==='claim'){
+    var tier=TIERS[t.tier];
+    var b0=S.badges.filter(function(x){return x.task===t.id})[0];
+    var expGain=tier.exp+(b0?SPECIAL_EXP:0);
+    var got=addGold(tier.gold); var ups=gainExp(expGain);
+    var msg='+'+got+' 金币 +'+expGain+' 经验';
+    if(got<tier.gold) msg+=' · 今日金币已达上限 '+dailyCap();
+    if(b0){
+      var b=b0;
+      if(b.cur<b.target){ b.cur++; msg+=' · '+b.name+' '+b.cur+'/'+b.target; if(b.cur===b.target) msg+=' 进度已满！'; }
+    }
+    if(ups) msg+=' · 升到 Lv.'+S.level+(lvGoldGain?'（+'+lvGoldGain+' 金币）':'');
+    if(isLong(t)){
+      /* 长期任务（徽章任务）要留着攒徽章进度，领奖后回到未完成 */
+      t.state='todo'; t.count=(t.count||0)+1; msg+=' · 长期任务可以继续做下一次';
+      toast(msg);
+    }else if(t.repeat){
+      /* 周期任务：领奖后保留在本期，等 0 点再换下一期 */
+      t.state='claimed'; addHistory(t,'done');
+      toast(msg);
+    }else{
+      /* 一次性任务：领奖后直接删除 */
+      S.tasks=S.tasks.filter(function(x){return x.id!==t.id});
+      S.badges.forEach(function(b){ if(b.task===t.id) b.task=''; });
+      toast(msg);
+    }
+  }
+  else if(act==='del'){
+    confirm2('删除任务','确定删除「'+t.name+'」吗？',function(){
+      S.tasks=S.tasks.filter(function(x){return x.id!==id});
+      S.badges.forEach(function(b){ if(b.task===id) b.task=''; });
+      save(); render(); toast('已删除');
+    }); return;
+  }
+  save(); render();
+};
+document.getElementById('filters').onclick=function(e){
+  var b=e.target.closest('button[data-f]'); if(!b) return;
+  setFilter(b.getAttribute('data-f'));
+};
+
+/* 商店操作 */
+document.getElementById('exGold').oninput=renderShop;
+document.getElementById('exBtn').onclick=function(){
+  var g=Math.floor(Number(document.getElementById('exGold').value)||0);
+  if(g<=0) return toast('请输入金币数');
+  if(g%RATE!==0) return toast('金币数需为 '+RATE+' 的整数倍');
+  if(g>S.gold) return toast('金币不够');
+  var rmb=g/RATE*RATE_RMB;
+  confirm2('兑换人民币','用 '+g+' 金币记账支出 ¥'+rmb.toFixed(2)+'（从你自己的钱包扣）？',function(){
+    S.gold-=g; S.spent+=rmb;
+    S.logs.push({at:todayStr(),gold:g,rmb:rmb});
+    if(S.logs.length>300) S.logs=S.logs.slice(-300);
+    save(); render(); toast('已记账 ¥'+rmb.toFixed(2));
+  });
+};
+document.getElementById('badgeList').onclick=function(e){
+  var btn=e.target.closest('button[data-bact]'); if(!btn) return;
+  var id=btn.getAttribute('data-id'), act=btn.getAttribute('data-bact');
+  var b=S.badges.filter(function(x){return x.id===id})[0]; if(!b) return;
+  if(act==='claim'){
+    if(b.cur<b.target) return toast('进度还没满');
+    var nm=b.name, n=Math.max(0,b.cur||0), itm=b.item, tid=b.task;
+    var lt=S.tasks.filter(function(x){return x.id===tid})[0];
+    confirm2('兑换奖励','兑换「'+nm+'」的奖励后，这个徽章'+(lt?'和关联的长期任务「'+lt.name+'」':'')+'会一起删除。'+(itm?'奖励物品「'+itm+'」会放进背包。':''),function(){
+      if(itm) S.items[itm]=(S.items[itm]||0)+1;
+      if(tid) S.tasks=S.tasks.filter(function(x){return x.id!==tid});
+      S.badges=S.badges.filter(function(x){return x.id!==id});
+      save(); render();
+      toast('已兑换「'+nm+'」×'+n+(itm?' · 奖励物品「'+itm+'」已放入背包':''));
+    });
+  }else if(act==='del'){
+    confirm2('删除徽章','确定删除「'+b.name+'」吗？已获得的徽章和奖励物品会保留，徽章任务会留在任务侧变成普通任务。',function(){
+      S.badges=S.badges.filter(function(x){return x.id!==id});
+      save(); render(); toast('已删除');
+    });
+  }
+};
+
+/* 任务表单：一次性 / 周期性 / 徽章（徽章会连带创建一个长期任务） */
+function bindTaskForm(p){
+  function kind(){ return document.querySelector('#'+p+'Kind .chip.on').getAttribute('data-v') }
+  function isCyc(){ return kind()==='cycle' }
+  function isBdg(){ return kind()==='badge' }
+  function tier(){ return Number(document.querySelector('#'+p+'Tier .chip.on').getAttribute('data-v')) }
+  function syncKind(){
+    var cyc=isCyc(), bdg=isBdg();
+    document.getElementById(p+'cBox').style.display=cyc?'block':'none';
+    document.getElementById(p+'bBox').style.display=bdg?'block':'none';
+    document.getElementById(p+'DueField').style.display=bdg?'none':'block';
+    document.getElementById(p+'DueLabel').textContent=cyc?'首次截止日期':'截止日期';
+    document.getElementById(p+'Add').textContent=bdg?'创建徽章和徽章任务':'创建任务';
+    renderAdmin();
+  }
+  document.getElementById(p+'Kind').onclick=function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('#'+p+'Kind .chip').forEach(function(c){c.classList.remove('on')});
+    b.classList.add('on');
+    syncKind();
+  };
+  document.getElementById(p+'Tier').onclick=function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('#'+p+'Tier .chip').forEach(function(c){c.classList.remove('on')});
+    b.classList.add('on'); renderAdmin();
+  };
+  document.getElementById(p+'cType').onclick=function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('#'+p+'cType .chip').forEach(function(c){c.classList.remove('on')});
+    b.classList.add('on');
+    var v=b.getAttribute('data-v');
+    document.getElementById(p+'cDaysBox').style.display=v==='weekly'?'block':'none';
+    document.getElementById(p+'cDayBox').style.display=v==='monthly'?'block':'none';
+    document.getElementById(p+'cNBox').style.display=v==='interval'?'block':'none';
+  };
+  document.getElementById(p+'cDays').onclick=function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    b.classList.toggle('on');
+  };
+  function readRepeat(){
+    var type=document.querySelector('#'+p+'cType .chip.on').getAttribute('data-v');
+    var rp={type:type};
+    if(type==='weekly'){
+      rp.days=Array.prototype.map.call(
+        document.querySelectorAll('#'+p+'cDays .chip.on'),function(c){return Number(c.getAttribute('data-d'))});
+      if(!rp.days.length) return null;
+    }else if(type==='monthly'){
+      rp.day=Math.min(31,Math.max(1,Math.floor(Number(document.getElementById(p+'cDay').value)||1)));
+    }else if(type==='interval'){
+      rp.n=Math.max(1,Math.floor(Number(document.getElementById(p+'cN').value)||1));
+    }
+    return rp;
+  }
+  /* 读出表单并生成任务对象，失败返回 null 并已提示 */
+  function readTask(){
+    var name=document.getElementById(p+'Name').value.trim();
+    if(!name){ toast('请填写任务名称'); return null }
+    if(isBdg()){
+      /* 徽章任务 = 长期任务：没有截止日期、没有周期 */
+      return {id:uid('t'),name:name,method:document.getElementById(p+'Method').value.trim(),
+        tier:tier(),state:'todo',type:'long',due:''};
+    }
+    var due=document.getElementById(p+'Due').value;
+    if(!due){ toast('请选择截止日期'); return null }
+    var repeat=null;
+    if(isCyc()){
+      repeat=readRepeat();
+      if(!repeat){ toast('请至少选择一天'); return null }
+    }
+    var task={id:uid('t'),name:name,method:document.getElementById(p+'Method').value.trim(),
+      due:due,tier:tier(),state:'todo',type:repeat?'cycle':'once'};
+    if(repeat){ task.repeat=repeat; task.period=1; }
+    return task;
+  }
+  function clear(){
+    document.getElementById(p+'Name').value='';
+    document.getElementById(p+'Method').value='';
+  }
+  return {isCyc:isCyc,isBdg:isBdg,tier:tier,readTask:readTask,clear:clear};
+}
+var TF=bindTaskForm('t');
+
+document.getElementById('tAdd').onclick=function(){
+  if(TF.isBdg()){
+    var bname=document.getElementById('bName').value.trim();
+    if(!bname) return toast('请填写徽章名称');
+    var target=Math.max(1,Math.floor(Number(document.getElementById('bTarget').value)||1));
+    var ltask=TF.readTask(); if(!ltask) return;
+    S.tasks.push(ltask);
+    S.badges.push({id:uid('b'),name:bname,target:target,cur:0,task:ltask.id,
+      item:document.getElementById('bItem').value.trim(),claimed:false,owned:0});
+    document.getElementById('bName').value='';
+    document.getElementById('bItem').value='';
+    TF.clear();
+    save(); render(); toast('徽章「'+bname+'」和长期任务已创建'); go('task');
+    return;
+  }
+  var task=TF.readTask(); if(!task) return;
+  S.tasks.push(task);
+  TF.clear();
+  save(); render(); toast(task.repeat?'周期任务已创建':'任务已创建'); go('task');
+};
+/* 导出备份：优先用 Capacitor 原生写文件；没有就退回浏览器下载；再不行弹文本框让主人复制 */
+function exportText(){ return JSON.stringify(S,null,2) }
+function exportFallback(txt,name){
+  var box=document.getElementById('expMask');
+  document.getElementById('expName').textContent=name;
+  document.getElementById('expArea').value=txt;
+  box.classList.add('show');
+}
+document.getElementById('expX').onclick=function(){document.getElementById('expMask').classList.remove('show')};
+document.getElementById('expCopy').onclick=function(){
+  var ta=document.getElementById('expArea');
+  ta.select();
+  var ok=false;
+  try{ ok=document.execCommand('copy') }catch(e){}
+  if(!ok && navigator.clipboard){
+    navigator.clipboard.writeText(ta.value).then(function(){toast('已复制到剪贴板')},function(){toast('请长按文本框手动复制')});
+  }else toast(ok?'已复制到剪贴板':'请长按文本框手动复制');
+};
+document.getElementById('expBtn').onclick=function(){
+  var txt=exportText(), name='zilv-backup-'+todayStr()+'.json';
+  var cap=window.Capacitor;
+  if(cap && cap.Plugins && cap.Plugins.Filesystem){
+    /* Android：写到 Documents 目录 */
+    cap.Plugins.Filesystem.writeFile({
+      path:name, data:txt, directory:'DOCUMENTS', encoding:'utf8'
+    }).then(function(){
+      toast('已保存到「文档」/'+name);
+    },function(){
+      exportFallback(txt,name);
+    });
+    return;
+  }
+  try{
+    var blob=new Blob([txt],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() },1000);
+    toast('备份已导出');
+  }catch(e){ exportFallback(txt,name) }
+};
+document.getElementById('impBtn').onclick=function(){document.getElementById('impFile').click()};
+document.getElementById('impFile').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var f2=f;
+    try{ var d=JSON.parse(r.result);
+      if(typeof d.gold!=='number'||!Array.isArray(d.tasks)) throw 0;
+      var nT=d.tasks.length, nB=(d.badges||[]).length;
+      confirm2('导入备份','备份里有 '+nT+' 个任务、'+nB+' 个徽章、金币 '+d.gold+'。导入会覆盖当前全部数据，确定吗？',function(){
+        S=normalize(d); applyTiers(); save(); render(); toast('备份已导入');
+      });
+    }catch(err){ toast('文件格式不对') }
+    e.target.value='';
+  };
+  r.readAsText(f);
+};
+document.getElementById('resetBtn').onclick=function(){
+  confirm2('清空全部数据','所有任务、徽章、金币都会消失，确定吗？',function(){
+    localStorage.removeItem(KEY); S=seed(); applyTiers(); save(); render(); toast('已重置');
+  });
+};
+
+/* 设置：每日获取金币上限 */
+document.getElementById('setCapBtn').onclick=function(){
+  var raw=document.getElementById('setCap').value;
+  var v=Math.floor(Number(raw));
+  if(raw===''||!isFinite(v)||v<0){ toast('请输入不小于 0 的整数'); return }
+  S.dailyCap=v; save(); render(); toast('每日金币上限已设为 '+v);
+};
+
+/* 设置：三档任务奖励 */
+document.getElementById('setTierBtn').onclick=function(){
+  var next={};
+  for(var k=1;k<=3;k++){
+    var gr=document.getElementById('setT'+k+'g').value;
+    var er=document.getElementById('setT'+k+'e').value;
+    var g=Math.floor(Number(gr)), e=Math.floor(Number(er));
+    if(gr===''||er===''||!isFinite(g)||!isFinite(e)||g<0||e<0){
+      toast('请把三档的金币和经验都填成不小于 0 的整数'); return;
+    }
+    next[k]={gold:g,exp:e};
+  }
+  S.tiers=next; applyTiers(); save(); render(); toast('三档奖励已保存');
+};
+document.getElementById('setTierReset').onclick=function(){
+  confirm2('恢复默认档位','小 100/200、中 250/1000、大 500/2250，确定恢复吗？',function(){
+    S.tiers={1:{gold:DEFAULT_TIERS[1].gold,exp:DEFAULT_TIERS[1].exp},
+             2:{gold:DEFAULT_TIERS[2].gold,exp:DEFAULT_TIERS[2].exp},
+             3:{gold:DEFAULT_TIERS[3].gold,exp:DEFAULT_TIERS[3].exp}};
+    applyTiers(); save(); render(); toast('已恢复默认档位');
+  });
+};
+
+/* 番茄钟：用结束时间戳计时，切后台/锁屏被系统节流也不会走慢 */
+var pomoLeft=POMO_MIN*60, pomoTimer=null, pomoEnd=0;
+function fmt(s){var m=Math.floor(s/60),x=s%60;return pad(m)+':'+pad(x)}
+function pomoShow(){
+  document.getElementById('pomoTime').textContent=fmt(pomoLeft);
+  document.getElementById('pomoStart').textContent=pomoTimer?'暂停':'开始专注';
+  document.getElementById('accPomo').textContent=pomoTimer?' · 进行中 '+fmt(pomoLeft):'';
+}
+function pomoDone(){
+  clearInterval(pomoTimer); pomoTimer=null; pomoLeft=POMO_MIN*60; pomoEnd=0;
+  S.pomoEnd=0; S.pomoLeft=POMO_MIN*60;
+  var got=addGold(POMO_GOLD); var ups=gainExp(POMO_EXP);
+  var k=todayStr(); S.pomoCount[k]=(S.pomoCount[k]||0)+1;
+  save(); if(S.pomoLeft>0 && S.pomoLeft<POMO_MIN*60) pomoLeft=S.pomoLeft;
+render(); pomoShow(); pomoResume();
+  toast('专注完成 +'+got+' 金币 +'+POMO_EXP+' 经验'+(ups?' · 升到 Lv.'+S.level:'')+(got<POMO_GOLD?' · 今日金币已达上限':''));
+}
+function pomoTick(){
+  pomoLeft=Math.max(0,Math.round((pomoEnd-Date.now())/1000));
+  if(pomoLeft<=0) pomoDone(); else pomoShow();
+}
+function pomoResume(){
+  if(!S.pomoEnd) return false;
+  if(S.pomoEnd<=Date.now()){ pomoDone(); return true }
+  pomoEnd=S.pomoEnd;
+  pomoLeft=Math.round((pomoEnd-Date.now())/1000);
+  S.pomoLeft=pomoLeft;
+  pomoTimer=setInterval(pomoTick,500); pomoShow();
+  return true;
+}
+document.getElementById('pomoStart').onclick=function(){
+  if(pomoTimer){                       /* 暂停：保留已走完的进度 */
+    clearInterval(pomoTimer); pomoTimer=null; S.pomoEnd=0; S.pomoLeft=pomoLeft; save(); pomoShow(); return;
+  }
+  pomoEnd=Date.now()+pomoLeft*1000;
+  S.pomoEnd=pomoEnd; S.pomoLeft=pomoLeft; save();
+  pomoTimer=setInterval(pomoTick,500); pomoShow();
+};
+document.getElementById('pomoReset').onclick=function(){
+  clearInterval(pomoTimer); pomoTimer=null; pomoLeft=POMO_MIN*60; pomoEnd=0;
+  S.pomoEnd=0; S.pomoLeft=POMO_MIN*60; save(); pomoShow(); toast('已重置');
+};
+
+/* Tab 切换 */
+function go(p){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
+  document.getElementById('page-'+p).classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(x){
+    x.classList.toggle('on',x.getAttribute('data-page')===p);
+  });
+  document.getElementById('topBar').style.display=p==='admin'?'block':'none';
+  window.scrollTo(0,0);
+}
+document.querySelector('.tabs').onclick=function(e){
+  var b=e.target.closest('.tab'); if(!b) return;
+  go(b.getAttribute('data-page'));
+};
+
+/* 管理侧折叠面板：点标题才展开，同一时间只开一个 */
+document.getElementById('page-admin').addEventListener('click',function(e){
+  var h=e.target.closest('.acc-h'); if(!h) return;
+  var acc=h.parentNode, wasOpen=acc.classList.contains('open');
+  document.querySelectorAll('#page-admin .acc').forEach(function(x){x.classList.remove('open')});
+  if(!wasOpen) acc.classList.add('open');
+});
+
+function render(){renderTop();renderFilters();renderTasks();renderBag();renderShop();renderAdmin();renderCyc();renderBdg();renderHis()}
+
+document.getElementById('tDue').value=addDays(7);
+var ROLLED = autoRoll();
+armMidnight();
+if(S.pomoLeft>0 && S.pomoLeft<POMO_MIN*60) pomoLeft=S.pomoLeft;
+render(); pomoShow(); pomoResume();
+go('task');                       /* 初始在任务侧：等级圆环隐藏 */
+
+/* 开屏动画：约 1.5 秒后自动淡出，点一下屏幕可跳过 */
+(function(){
+  var sp=document.getElementById('splash'); if(!sp) return;
+  var done=false;
+  function bye(){
+    if(done) return; done=true;
+    sp.classList.add('hide');
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp) },500);
+  }
+  setTimeout(bye,1500);
+  sp.addEventListener('click',bye);
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches) bye();
+})();
+
+if(ROLLED) setTimeout(function(){toast('已过 0 点，'+ROLLED+' 个周期任务换到新一期')},2000);
+
+/* App 从后台切回来时也检查一次（跨零点的情况） */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden) return;
+  var n=autoRoll();
+  if(n){ render(); toast('已过 0 点，'+n+' 个周期任务换到新一期'); }
+  if(pomoTimer) pomoTick();
+});
+</script>
+</body>
+</html>
