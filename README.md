@@ -1,92 +1,66 @@
 # 任务
 
-个人自用的安卓自律 App。三个页面：**任务 / 商店 / 管理**。
+「任务」是一款离线 Android 任务管理应用。完成任务可获得金币和经验，长期任务可累计徽章进度。应用无需账号，数据保存在本机。
 
-单文件网页（`app/index.html`，CSS/JS 全内联、图标 base64 内嵌）用 Capacitor 封装成 APK，**没有后端、没有账号**，数据全部存在手机本地的 `localStorage` 里。
+[下载 v1.3.1 APK](https://github.com/SW-HANA/to-do-list/releases/download/v1.3.1/todos-v1.3.1-debug.apk) · [最新发行版](https://github.com/SW-HANA/to-do-list/releases/latest) · [更新记录](CHANGELOG.md)
 
-**[下载任务 v1.3.0 APK](https://github.com/SW-HANA/to-do-list/releases/download/v1.3.0/todos-v1.3.0-debug.apk)** · [发行说明](https://github.com/SW-HANA/to-do-list/releases/tag/v1.3.0) · Android 6.0 及以上 · debug 签名
+## 安装与升级
 
-## 历史截图（v1.2）
+支持 Android 6.0 及以上版本。下载并打开 `todos-v1.3.1-debug.apk`，按系统提示安装。仓库发布的 APK 使用 Debug 签名，包名为 `com.todos.app`。
 
-以下为旧版界面。当前版本使用四档筛选，商店直接输入人民币金额。
+**升级前请在「管理 → 设置 → 导出备份」保存 JSON 文件。** 卸载应用或清除应用数据会删除本机存档。
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/1-tasks.jpg" width="240" alt="任务页"></td>
-    <td align="center"><img src="docs/screenshots/2-create-task.jpg" width="240" alt="创建任务"></td>
-    <td align="center"><img src="docs/screenshots/3-shop.jpg" width="240" alt="商店页"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>任务</b><br>五档筛选 · 卡片 ☰ 可改可删</td>
-    <td align="center"><b>管理</b><br>创建任务 · 类型 / 描述 / 档位</td>
-    <td align="center"><b>商店</b><br>金币兑换 · 徽章进度 · 流水</td>
-  </tr>
-</table>
+- **v1.2.1 及以后**使用同一签名时可直接覆盖安装。若提示签名冲突，请保留原应用，先确认备份可用。自行构建的 Debug APK 可能使用不同的证书。
+- **v1.2 及以前**使用包名 `com.zilv.app`。从旧应用导出备份，安装新版，在「管理 → 设置 → 导入备份」选择文件。核对任务、余额和物品后再卸载旧应用。
 
-## 功能
+## 使用说明
 
-- **任务**支持一次性、周期和徽章任务。筛选有所有、今日内（含逾期）、一周内（未来 1–7 天）、长期（更远或无截止日期）。已交付时可撤回或领奖，其他状态用 ☰ 编辑、✕ 删除。
-- **周期任务**支持每天、每周、每月和每 N 天。截止次日换期，已交付未领取的奖励作废。编辑弹窗可立即换期。
-- **徽章**只绑定长期任务。商店兑换后会删除徽章和绑定的长期任务，奖励物品放入背包。升级会解除原有的一次性或周期任务关联，保留任务、徽章和进度。可在管理页重新绑定。
-- **商店**直接输入人民币金额，最低 0.01 元，最多两位小数。1 金币对应 0.01 元，仅作本地记账。显示背包、累计支出和最近 300 条兑换流水。
-- **管理**可创建任务、专注计时、管理徽章、查看交付历史、调整每日上限与三档奖励、导入导出 JSON。Android 竖屏锁定默认开启，关闭后跟随系统。
-- **交付历史**从升级后开始记录最近 100 次领奖，旧版没有完整的到账明细，无法补录。撤回会恢复任务，扣回实际所得金币（含升级奖励）和经验，调整等级、徽章进度及当日额度。跨日不扣今天的额度。余额不足、已换期、徽章已兑换或关联发生冲突时会提示原因。未领奖仍在任务卡撤回。
+- **任务**按所有、今日内（含逾期）、一周内（未来 1–7 天）和长期（更远或无截止日期）筛选。交付后可领奖或在卡片上撤回。周期任务支持每天、每周、每月和每隔若干天重复，截止次日换期，未领取的奖励作废。也可在编辑窗口立即换期。
+- **商店**按人民币金额记账，最低 0.01 元对应 1 金币，不涉及实际支付。可查看背包、累计支出和最近 300 条兑换流水。徽章仅能关联长期任务，兑换后奖励物品进入背包，徽章及关联的长期任务一并删除。
+- **管理**可创建任务、专注计时、管理徽章、查看交付历史和备份数据。设置可调整每日金币上限、三档奖励及竖屏锁定。默认锁定竖屏，关闭后跟随系统。
 
-## 下载安装
+交付历史从 v1.3.0 起记录最近 100 次领奖。撤回会恢复任务，按实际到账回退金币、升级奖励、经验、等级和徽章进度。同日撤回会恢复当日额度。余额不足、周期已换期或徽章关联冲突时，应用会提示原因。
 
-到 [Releases](https://github.com/SW-HANA/to-do-list/releases) 页下载最新的 `todos-v1.3.0-debug.apk`（**debug 签名**，自用装机够用）。
+## 架构与数据
 
-- 包名 `com.todos.app`，`minSdkVersion 23`（Android 6.0+）
+HTML、CSS、JavaScript 和图标集中在 [app/index.html](app/index.html)。Capacitor 7 将网页打包到 Android WebView，原生代码处理系统返回键、屏幕方向和文件保存。
 
-> **v1.2.1 换了包名**（`com.zilv.app` → `com.todos.app`），所以它不是覆盖升级，而是另一个 App：
-> 旧版「设置 → 导出备份」→ 装新版 → 新版「导入备份」→ 确认无误后卸载旧版。
-> 使用本仓库同一证书签名的 v1.2.1 及后续版本可覆盖安装。建议先导出备份，若系统提示签名冲突，请勿直接卸载。
+`localStorage` 中的 `todos_app_v1` 保存任务、等级、余额、徽章、物品、兑换流水、专注状态和设置。`history` 记录周期换期，`claims` 记录领奖。新键不存在时，应用尝试迁移同一来源的 `zilv_app_v1`。旧存档中的一次性和周期任务会解除徽章关联，任务、徽章及进度保留。
 
-> 想用 release 签名的话需要自己先配好签名，见 `apk/tools/build-apk.ps1` 的 `-Release` 分支。
+浏览器与 Android 应用的存档相互独立。导入会替换当前数据，请先导出备份。Android 通过系统文件选择器保存备份。
 
-## 目录结构
+## 本地预览
 
-```
-app/index.html                唯一的网页源码（全部页面/样式/脚本都在这里）
-apk/capacitor.config.json     Capacitor 配置（appId com.todos.app，appName 任务）
-apk/package.json              依赖与打包脚本
-apk/tools/sync-web.js         把 app/index.html 复制到 apk/public/
-apk/tools/build-apk.ps1       一键打包（同步网页 → cap sync → gradlew assembleDebug）
-apk/android/                  Capacitor 生成的安卓工程
-apk/android/app/src/main/java/com/todos/app/SaveFilePlugin.java   自写原生插件：调系统「保存到」对话框写文件
-docs/screenshots/             README 用的应用截图
+在仓库根目录使用任意静态服务器。已安装 Python 3 时可运行以下命令，再打开 [本地页面](http://127.0.0.1:8080/)。
+
+```powershell
+python -m http.server 8080 --bind 127.0.0.1 --directory app
 ```
 
-`apk/public/`、`apk/dist/`、`apk/node_modules/`、`apk/android/**/build/`、`apk/android/.gradle/` 都是产物或缓存，已在 `.gitignore` 里忽略。**APK 不进 git，只作为 Release 附件发布。**
+预览无需安装 npm 依赖。系统返回键、竖屏锁定和原生文件选择器需在 Android 上验证。
 
-## 自行构建
+## 构建 Android APK
 
-需要 Node.js、JDK 21、Android SDK 35。Gradle Wrapper 当前指向原构建机的本地 Gradle 8.11.1 压缩包，换机请先将 apk/android/gradle/wrapper/gradle-wrapper.properties 中的 distributionUrl 指向可用的同版本分发包。脚本默认从 `%LOCALAPPDATA%\AndroidTools\jdk21` 和 `%LOCALAPPDATA%\AndroidTools\sdk` 找，缺了会直接报错。
+Windows 构建需要 Node.js 20 及以上、npm、JDK 21、Android SDK Platform 35 和 Build Tools 35。脚本优先查找 `%LOCALAPPDATA%\AndroidTools\jdk21` 和 `%LOCALAPPDATA%\AndroidTools\sdk`，也可设置 `JAVA_HOME` 和 `ANDROID_HOME`。首次构建需要下载 Gradle 8.11.1 和依赖，已有缓存时可复用。
 
-```bash
+```powershell
 cd apk
 npm ci
-npm run apk            # debug
-npm run apk:release    # release，需先配签名
+npm run apk
 ```
 
-产物落在 `apk/dist/`，脚本会额外复制一份带版本号的 `todos-v<versionName>-debug.apk`。
+脚本检查版本，复制网页到 `public/`，执行 `cap sync android` 和 `gradlew.bat assembleDebug`，再比对 APK 内网页与源码的 SHA-256。通过后输出 `dist/todos-debug.apk` 和 `dist/todos-v1.3.1-debug.apk`。使用 `npm run apk:release` 前需自行配置 Release 签名。
 
-**改版本号时同步更新 package-lock.json 的根版本及以下三处**：`apk/android/app/build.gradle` 的 `versionCode`（每次 +1）和 `versionName`；`apk/package.json` 的 `version`；以及 `app/index.html` 里的 `APP_VER`（管理页底部显示的就是它）。
+## 目录
 
-## 版本历史
+| 路径 | 用途 |
+| --- | --- |
+| `app/index.html` | 网页源码，版本常量为 `APP_VER` |
+| `apk/package.json`、`apk/package-lock.json` | npm 脚本、版本和依赖 |
+| `apk/capacitor.config.json` | 应用标识、网页目录和 Android 配置 |
+| `apk/tools/` | 网页同步和 PowerShell 构建脚本 |
+| `apk/android/app/build.gradle` | Android 包名、`versionCode` 和 `versionName` |
+| `apk/android/app/src/main/java/com/todos/app/` | Android 入口和原生插件 |
+| [docs/screenshots/](docs/screenshots/) | v1.2 历史截图，界面与当前版本有差异 |
 
-见 [CHANGELOG.md](CHANGELOG.md)。
-
-- **v1.3.0** — 交付历史和领奖撤回、竖屏锁定、按分兑换、限制徽章关联、改进备份保护和 Android 安全区。
-
-- **v1.2.3** — 删掉字号调节（设置回到 3 张卡）；交付后隐藏 ☰ / ✕，「已交付 / 撤回 / 领取奖励」按自然宽度排列且「领取奖励」靠右；开屏加标语「进度，看得见」与底部版本号；管理页版本号挪到「任务」右侧；筛选去掉「一月内」（剩 4 项）
-- **v1.2.2** — 修好导出备份（改走系统「保存到」对话框，不再退化成复制文本）；删掉底部隐私提示与字号「预览」框；出厂任务描述改为「点击交付，领取奖励！」
-- **v1.2.1** — 英文标识 zilv → todos（包名 `com.todos.app`、APK 名、备份文件名、存储 key）；设置里加**字号调节**（滑杆四档 92% / 100% / 112% / 124%）；管理页底部显示版本号与作者
-- **v1.2** — 筛选加「今日内」、删历史入口、任务卡片 ☰ 编辑、描述独立成行、删「周期任务」面板、徽章改「徽章管理」、刘海屏适配、背景改纯白、出厂只留一条示例任务
-- **v1.1** — 换期逻辑重做、设置面板、徽章并入创建任务、兑换历史、蓝白配色改版、应用名改为「任务」
-- **v1.0** — 首个可用版本（2026-12-10 打包）。产物已被 v1.1 覆盖，未保留独立安装包，源码也没有快照
-
-## 数据与隐私
-
-所有数据只在手机上：`localStorage` 的 `todos_app_v1` 一个 key（v1.2 及更早是 `zilv_app_v1`，仅同源存储可自动迁移，跨包请导出再导入）。卸载 App 或清除应用数据会丢档，App 本身不联网、不上传任何东西。
+请直接修改网页源码。同步和构建会更新生成目录。APK 通过 GitHub Releases 分发，生成文件、依赖和缓存不提交到 Git。
